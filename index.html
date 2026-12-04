@@ -302,7 +302,6 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),fsdb=firebase.firestore(),FV=firebase.firestore.FieldValue;
-const TEACHER='teacher1112@manasa.app';
 let unsubs=[],examUnsubs=[],examKey='',SIGNING=false;
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
 
@@ -525,12 +524,11 @@ function authMessage(err){const c=err.code||'';
   return (S.lang==='ar'?'حدث خطأ: ':'Error: ')+(c||err.message);}
 async function doLogin(){
   const e=$('#e');e.textContent='';const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
-  const email=u==='1112'?TEACHER:u;if(!email||p.length<6){e.textContent=t('bad');return}
+  const email=u;if(!email||p.length<6){e.textContent=t('bad');return}
   let cred;
   try{cred=await auth.signInWithEmailAndPassword(email,p)}
   catch(err){
-    if(email===TEACHER){try{cred=await auth.createUserWithEmailAndPassword(TEACHER,p)}catch(e2){e.textContent=(e2.code==='auth/email-already-in-use'?t('bad'):authMessage(e2));return}}
-    else{e.textContent=authMessage(err);return}
+    e.textContent=authMessage(err);return
   }
   await afterLogin(cred.user);
 }
@@ -559,7 +557,9 @@ function stop(){[...unsubs,...examUnsubs,...gUnsubs].forEach(f=>{try{f()}catch(e
   Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}})}
 async function afterLogin(user){
   stop();
-  if(user.email===TEACHER){
+  let isAdm=false;
+  try{const ad=await fsdb.collection('admins').doc(user.uid).get();isAdm=ad.exists}catch(err){console.error(err)}
+  if(isAdm){
     S.user={id:user.uid,role:'t',admin:true,email:user.email,name:t('mainT')};
     try{const tr=fsdb.collection('teachers').doc(user.uid),s=await tr.get();if(!s.exists)await tr.set({uid:user.uid,name:t('mainT'),photo:'',createdAt:FV.serverTimestamp()});else S.user.name=s.data().name}catch(e){console.error(e)}
     S.view='home';startTeacher();R();return}
