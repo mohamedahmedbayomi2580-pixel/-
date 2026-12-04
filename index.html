@@ -571,14 +571,15 @@ async function afterLogin(user){
 }
 function on(q,fn){unsubs.push(q.onSnapshot(fn,e=>console.error('listener',e)))}
 function startTeacher(){const me=S.user.id,c=n=>fsdb.collection(n);
-  on(c('lessons').where('teacherId','==',me),s=>{D.lessons=s.docs.map(mk);rerender()});
-  on(c('groups').where('teacherId','==',me),s=>{D.groups=s.docs.map(mk);rerender()});
+  const q=n=>isAdmin()?c(n):c(n).where('teacherId','==',me);
+  on(q('lessons'),s=>{D.lessons=s.docs.map(mk);rerender()});
+  on(q('groups'),s=>{D.groups=s.docs.map(mk);rerender()});
   on(c('users').where('teachers','array-contains',me),s=>{D.students=s.docs.map(mk);rerender()});
   on(c('requests').where('teacherId','==',me),s=>{D.reqs=s.docs.map(mk);rerender()});
   on(c('exams').where('teacherId','==',me),s=>{D.exams=s.docs.map(mk);rerender()});
   on(c('submissions').where('teacherId','==',me),s=>{D.subs=s.docs.map(mk);rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);const m_=D.teachers.find(x=>x.id===S.user.id);if(m_&&m_.off&&!isAdmin()){alert(t('tOffMsg'));logout();return}rerender()});
-  on(c('lessonViews').where('teacherId','==',me),s=>{D.views=s.docs.map(mk);rerender()});
+  on(q('lessonViews'),s=>{D.views=s.docs.map(mk);rerender()});
 }
 function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('users').doc(me),async s=>{const d=s.data()||{};if(d.ban&&d.ban>Date.now()){await logout();return}S.user={...S.user,...d,id:me,role:'s',teachers:d.teachers||[]};watchExams();rerender()});
