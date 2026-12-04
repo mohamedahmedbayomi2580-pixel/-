@@ -287,6 +287,7 @@ a.l{color:var(--nblue)}
 .pen.bgpen{background:var(--ngreen)!important;color:#14391c!important;border:1px solid #7fcf76!important;box-shadow:var(--nsh2)!important}
 .pen{background:var(--ncard);color:var(--nblue);border:1px solid var(--nbd);box-shadow:var(--nsh2)}
 
+#ntc{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:99999;width:min(700px,92vw);padding:24px 28px;border-radius:16px;background:#1f4fc4;color:#fff;font-size:1.3rem;font-weight:800;line-height:1.8;text-align:center;box-shadow:0 14px 40px #1f4fc455;white-space:pre-wrap;word-break:break-word;display:flex;flex-direction:row-reverse;gap:14px;align-items:flex-start;border:2px solid #ffffff40;animation:ntin .35s ease}@keyframes ntin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}#ntc button{flex:none;border:0;background:#ffffff2e;color:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px}#ntc button:hover{background:#ffffff4d}#ntc #ntt{flex:1}@media(max-width:600px){#ntc{top:100px;font-size:1.1rem;padding:18px}}
 </style></head><body><div id="app"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -431,7 +432,7 @@ if(v==='perf'){const subs=[...D.subs].sort((a,b)=>tsec(b.at)-tsec(a.at));h+=`<h2
 if(v==='set')h+=`<h2>${t('set')}</h2><div class="row"><b>${t('lang')}</b><select style="width:auto" onchange="S.lang=this.value;LS.s('lang',S.lang);R()"><option value="ar" ${S.lang==='ar'?'selected':''}>العربية</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div><div class="row"><b>${t('theme')}</b><div><button class="btn g" onclick="S.theme='light';LS.s('theme','light');R()">☀️ ${t('light')}</button> <button class="btn g" onclick="S.theme='dark';LS.s('theme','dark');R()">🌙 ${t('dark')}</button></div></div>${T_?`<div class="row"><b>${t('myProfile')}</b><button class="btn p" onclick="teacherForm('${esc(S.user.id)}')">✏️</button></div>`:''}${isAdmin()?`<h3>🏷️ ${t('brandT')}</h3><input id="bn" maxlength="40" value="${esc(S.brand||t('brand'))}"><div class="err" id="bnerr"></div><button class="btn p" onclick="saveBrand(this)">${t('save')}</button>`:''}<h3>🔒 ${t('cp')}</h3><input id="oldpw" type="password" autocomplete="current-password" placeholder="${t('cpOld')}"><input id="newpw" type="password" autocomplete="new-password" placeholder="${t('cpNew')}"><input id="confpw" type="password" autocomplete="new-password" placeholder="${t('cpConf')}"><div class="err" id="pwerr"></div><button class="btn p" onclick="changePassword()">${t('cpSave')}</button>`;
 
 if(v==='students'){const adm=isAdmin(),src=adm?D.all:D.students;
-  h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}</h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div><div id="st">${stList(S.sq)}</div>`}
+  h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}<button class="btn s" onclick="noticeModal()">📣 ${t('addNotice')}</button></h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div><div id="st">${stList(S.sq)}</div>`}
 if(v==='reports')h+=reportsPage();
 return h+'</div>'}
 
@@ -782,6 +783,44 @@ async function saveAnn(b){const tx=$('#an').value.trim(),er=$('#anerr');if(!tx){
  catch(e){console.error(e);er.textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
 async function clearAnn(b){b.disabled=true;try{await fsdb.collection('settings').doc('announcement').delete();b.closest('.mod').remove();rerender()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''));b.disabled=false}}
 fsdb.collection('settings').doc('announcement').onSnapshot(sn=>{S.ann=sn.exists?sn.data():null;rerender()},e=>console.error('ann',e));
+/* ---------- إعلان منبثق للطلاب (settings/notice) ---------- */
+Object.assign(T.ar,{addNotice:'إضافة إعلان',ntText:'نص الإعلان',ntDelay:'يظهر بعد كام ثانية من دخول الطالب',ntDur:'يفضل ظاهر كام ثانية',ntPub:'نشر الإعلان',ntOff:'إيقاف الإعلان',ntOn:'الإعلان شغال حاليًا',ntIsOff:'الإعلان متوقف',ntSaved:'تم الحفظ ✓',ntBad:'اكتب نص الإعلان، والأرقام لازم تكون صحيحة (الظهور من 0 إلى 3600 ثانية، المدة من 1 إلى 3600 ثانية).',ntForAll:'الإعلان ده يظهر لكل الطلاب.',ntForMine:'الإعلان ده يظهر لطلابك أنت بس.',ntNote:'الإعلان يظهر للطلاب المسجلين دخولهم فقط، وفيه زرار ✖ يقفله الطالب. نشر إعلان جديد يستبدل القديم ويبدأ العد من أول وجديد.'});
+Object.assign(T.en,{addNotice:'Add announcement',ntText:'Announcement text',ntDelay:'Show after how many seconds from the student opening the site',ntDur:'Stay visible for how many seconds',ntPub:'Publish announcement',ntOff:'Turn off',ntOn:'Announcement is on',ntIsOff:'Announcement is off',ntSaved:'Saved ✓',ntBad:'Enter the text, and valid numbers (delay 0-3600 s, duration 1-3600 s).',ntForAll:'Shown to all students.',ntForMine:'Shown to your own students only.',ntNote:'Shown to signed-in students only, with a ✖ close button. Publishing a new one replaces the old one and restarts the timer.'});
+fsdb.collection('settings').doc('notice').onSnapshot(sn=>{S.ntc=sn.exists?sn.data():null},e=>console.error('notice',e));
+const NTP=()=>isAdmin()?fsdb.collection('settings').doc('notice'):fsdb.collection('notices').doc(S.user.id);
+const NTCUR=()=>isAdmin()?S.ntc:S.tntc;
+let tntcUn=null,tntcFor='';
+function watchOwnNotice(){if(!S.user||S.user.role!=='t'||isAdmin()){if(tntcUn){tntcUn();tntcUn=null;tntcFor=''}return}
+  if(tntcFor===S.user.id)return;if(tntcUn)tntcUn();tntcFor=S.user.id;S.tntc=null;
+  tntcUn=fsdb.collection('notices').doc(S.user.id).onSnapshot(sn=>{S.tntc=sn.exists?sn.data():null},e=>console.error('tnotice',e))}
+function noticeModal(){if(!S.user||S.user.role!=='t')return;const n=NTCUR()||{};
+  modal(`<h3>📣 ${t('addNotice')}</h3><p class="sm">${isAdmin()?t('ntForAll'):t('ntForMine')}</p><p class="sm">${n.on&&n.text?'🟢 '+t('ntOn'):'⚪ '+t('ntIsOff')}</p><label class="sm">${t('ntText')}</label><textarea id="ntx" rows="4" maxlength="300">${esc(n.text||'')}</textarea><label class="sm">${t('ntDelay')}</label><input id="ntd" type="number" min="0" max="3600" value="${+n.delay||0}"><label class="sm">${t('ntDur')}</label><input id="ntu" type="number" min="1" max="3600" value="${+n.dur||10}"><div class="err" id="nterr"></div><button class="btn" onclick="saveNotice(this)">${t('ntPub')}</button> ${n.on?`<button class="btn g" onclick="offNotice(this)">${t('ntOff')}</button>`:''}<p class="sm">${t('ntNote')}</p>`)}
+async function saveNotice(b){const tx=$('#ntx').value.trim(),d=parseInt($('#ntd').value,10),u=parseInt($('#ntu').value,10),er=$('#nterr');
+  if(!tx||!(d>=0&&d<=3600)||!(u>=1&&u<=3600)){er.textContent=t('ntBad');return}
+  b.disabled=true;try{await NTP().set({id:String(Date.now()),text:tx.slice(0,300),delay:d,dur:u,on:true,at:FV.serverTimestamp()});b.closest('.mod').remove();modal(`<p class="ok">${t('ntSaved')}</p>`)}
+  catch(e){console.error(e);b.disabled=false;er.textContent=t('errG')+' '+(e.code||'')}}
+async function offNotice(b){const n=NTCUR()||{};b.disabled=true;try{await NTP().set({id:String(Date.now()),text:n.text||'',delay:n.delay||0,dur:n.dur||10,on:false,at:FV.serverTimestamp()});b.closest('.mod').remove();modal(`<p class="ok">${t('ntSaved')}</p>`)}catch(e){console.error(e);b.disabled=false;alert(t('errG')+' '+(e.code||''))}}
+/* الطالب: يسمع لإعلان الأدمن (settings/notice) + إعلان كل مدرس من مدرسينه (notices/{tid}) */
+const NT={items:{},tun:{},tkey:'',tn:{}};
+function watchTeacherNotices(){const ids=(S.user&&S.user.role==='s')?[...(S.user.teachers||[])].sort():[],k=ids.join(',')+'|'+(S.user?S.user.id:'');
+  if(NT.tkey===k)return;NT.tkey=k;Object.values(NT.tun).forEach(f=>f());NT.tun={};NT.tn={};
+  ids.forEach(tid=>{NT.tun[tid]=fsdb.collection('notices').doc(tid).onSnapshot(sn=>{if(sn.exists)NT.tn[tid]=sn.data();else delete NT.tn[tid]},e=>console.error('tn',e))})}
+function noticeTick(){watchOwnNotice();watchTeacherNotices();
+  const el=document.getElementById('ntc'),stu=S.user&&S.user.role==='s';
+  if(!stu){if(el)el.remove();NT.items={};return}
+  /* الترتيب: إعلان الأدمن الأول، بعده إعلانات المدرسين بترتيب مدرسيه */
+  const src=[['a',S.ntc],...(S.user.teachers||[]).map(tid=>['t'+tid,NT.tn[tid]])].filter(x=>x[1]&&x[1].on&&x[1].text);
+  const now=Date.now();let prevEnd=0,cur=null;
+  src.forEach(([sk,n])=>{const key=sk+'|'+(n.id||'')+'|'+S.user.id;const it=NT.items[key]||(NT.items[key]={t0:now,closedAt:0});
+    const start=Math.max(it.t0+(+n.delay||0)*1000,prevEnd);let end=start+(+n.dur||10)*1000;if(it.closedAt)end=Math.min(end,Math.max(it.closedAt,start));
+    prevEnd=end;if(!cur&&!it.closedAt&&now>=start&&now<end)cur={key,n,it}});
+  if(!cur){if(el)el.remove();return}
+  if(el&&el.dataset.k===cur.key){const tt=el.querySelector('#ntt');if(tt&&tt.textContent!==cur.n.text)tt.textContent=cur.n.text;return}
+  if(el)el.remove();
+  const d=document.createElement('div');d.id='ntc';d.dir='rtl';d.dataset.k=cur.key;
+  const x=document.createElement('button');x.type='button';x.textContent='✖';x.setAttribute('aria-label','close');x.onclick=()=>{cur.it.closedAt=Date.now();d.remove()};
+  const tx=document.createElement('span');tx.id='ntt';tx.textContent=cur.n.text;d.append(x,tx);document.body.appendChild(d)}
+setInterval(noticeTick,1000);
 
 /* ---- إدارة المدرسين: نشاط + إيقاف/تفعيل ---- */
 function tAct(x){const A=D.adm;let h=x.off?`<span class="badge off">⛔ ${t('suspended')}</span>`:'';if(!A.loaded)return h;
