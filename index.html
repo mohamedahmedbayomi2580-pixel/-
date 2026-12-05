@@ -288,6 +288,20 @@ a.l{color:var(--nblue)}
 .pen{background:var(--ncard);color:var(--nblue);border:1px solid var(--nbd);box-shadow:var(--nsh2)}
 
 #ntc{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:99999;width:min(700px,92vw);padding:24px 28px;border-radius:16px;background:#1f4fc4;color:#fff;font-size:1.3rem;font-weight:800;line-height:1.8;text-align:center;box-shadow:0 14px 40px #1f4fc455;white-space:pre-wrap;word-break:break-word;display:flex;flex-direction:row-reverse;gap:14px;align-items:flex-start;border:2px solid #ffffff40;animation:ntin .35s ease}@keyframes ntin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}#ntc button{flex:none;border:0;background:#ffffff2e;color:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px}#ntc button:hover{background:#ffffff4d}#ntc #ntt{flex:1}@media(max-width:600px){#ntc{top:100px;font-size:1.1rem;padding:18px}}
+/* استطلاع إجباري للطالب: نفس شكل إعلان المدرس (#ntc) */
+#pntc{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:99999;width:min(560px,94vw);max-height:80vh;overflow:auto;padding:18px 18px 16px;border-radius:16px;background:#1f4fc4;color:#fff;box-shadow:0 14px 40px #1f4fc455;border:2px solid #ffffff40;animation:ntin .35s ease;display:flex;flex-direction:row-reverse;gap:10px;align-items:flex-start}
+#pntc .px{flex:none;border:0;background:#ffffff2e;color:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px}
+#pntc .px:hover{background:#ffffff4d}
+#pntc .pbody{flex:1;min-width:0}
+#pntc .phead{font-weight:900;font-size:1.05rem;margin-bottom:6px}
+#pntc .pq{font-weight:800;margin:10px 0 6px;line-height:1.6;word-break:break-word}
+#pntc .popt{display:flex;gap:8px;align-items:center;background:#fff;color:#19372d;border-radius:10px;padding:10px 12px;margin:6px 0;font-weight:600;cursor:pointer}
+#pntc .popt input{width:auto;margin:0;flex:none}
+#pntc .perr{color:#ffd95a;font-weight:700;font-size:.85rem;min-height:1em;margin-top:6px}
+#pntc .psub{width:100%;margin-top:8px;border:0;border-radius:10px;background:#fff;color:#1f4fc4;font-weight:900;padding:12px;cursor:pointer}
+@media(max-width:600px){#pntc{top:84px;padding:14px}}
+/* استطلاعات الرأي: خلايا جدول النتائج تتلفّ بدل ما تتقطع */
+.ptbl th,.ptbl td{white-space:normal;padding:8px 6px;font-size:.8em}
 </style></head><body><div id="app"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -315,6 +329,8 @@ Object.assign(T.ar,{watched:'تمت المشاهدة',noViews:'استنفدت ع
 Object.assign(T.en,{watched:'Watched',noViews:'You used all allowed views of this lesson. Contact your teacher.',maxViewsL:'Allowed views per student (0 = unlimited)',viewsBtn:'Views',viewsStat:'students watched',viewsTot:'total views',viewsTitle:'Lesson views',resetV:'Reset',noViewsYet:'No views yet',progress:'My progress',pAll:'All',pLessons:'Lessons',pExams:'Exams',pDone:'Completed',pOf:'of',pOpen:'available to you',pNotYet:'Not yet',pDoneW:'Done',bannerEdit:'Edit banner',bannerImg:'Banner image (any size)',bannerTxt:'Banner text (leave empty to hide)',bannerColor:'Text color',cW:'White',cB:'Black',cY:'Yellow',rmImg:'Remove current image',bgEdit:'Page background',bgImg:'Background image',imgBig:'Image too large, try another',saved:'Saved ✓'});
 Object.assign(T.ar,{aLogin:'تسجيل دخول',aSignup:'إنشاء حساب',aWelcome:'أهلاً بعودتك',aWelcomeS:'سجل دخولك واكمل رحلة التعلم',aNew:'ابدأ رحلتك الآن',aNewS:'أنشئ حسابك وانضم لأفضل مدرسي مصر',aEmail:'البريد الالكتروني',aPass:'كلمة المرور',aPassPh:'ادخل كلمة المرور',aForgot:'نسيت كلمة المرور؟',aMainT:'شرح ومراجعة كل مواد حاسبات ومعلومات',aMainS:'فيديو لكل محاضرة، امتحان بعد كل درس، وتقرير بيقولك وصلت لفين.',aF1:'شرح بالفيديو',aF1s:'كل محاضرة بشرحها',aF2:'امتحانات وتدريبات',aF2s:'امتحان بعد كل درس',aF3:'متابعة لكل طالب',aF3s:'تقرير بيقولك وصلت لفين',aLogo:'An engineer adopts from Benha',aFirst:'الاسم الأول',aForgotNeed:'اكتب بريدك الإلكتروني أولاً ثم اضغط «نسيت كلمة المرور؟»',aForgotOk:'تم إرسال رابط تغيير كلمة المرور إلى بريدك'});
 Object.assign(T.en,{aLogin:'Log in',aSignup:'Sign up',aWelcome:'Welcome back',aWelcomeS:'Log in and continue your learning journey',aNew:'Start your journey',aNewS:'Create your account and join Egypt\'s best teachers',aEmail:'Email',aPass:'Password',aPassPh:'Enter your password',aForgot:'Forgot your password?',aMainT:'Welcome to your learning journey',aMainS:'Sign up now to reach the best lessons, exams and practice with Egypt\'s top teachers.',aF1:'Outstanding teachers',aF1s:'Clear lessons from top teachers',aF2:'Continuous exams & practice',aF2s:'Regular tests that track your level',aF3:'Close individual follow-up',aF3s:'Detailed reports on your progress',aLogo:'An engineer adopts from Benha',aFirst:'First name',aForgotNeed:'Enter your email first, then press Forgot password',aForgotOk:'Password reset link sent to your email'});
+Object.assign(T.ar,{polls:'الاستطلاعات',pollNew:'استطلاع جديد',pollQ:'نص السؤال',pollQs:'أسئلة',pollOpts:'الاختيارات',pollOpt:'الاختيار',pollAddOpt:'إضافة اختيار',pollAddQ:'＋ إضافة سؤال',pollOpen:'مفتوح',pollClosed:'مقفول',pollEnded:'انتهى',pollClose:'قفل التصويت',pollReopen:'فتح التصويت',pollRes:'النتائج',pollVoted:'اللي صوّتوا',pollPending:'اللي لسه مصوّتش',pollStudents:'عدد الطلاب',pollVote:'صوّت',pollDone:'صوتك اتسجل ✓',pollPick:'جاوب كل الأسئلة الأول',pollChoice:'الاختيار',pollQShort:'س',pollWhen:'وقت التصويت',pollNoVotes:'محدش صوّت لسه',pollCsv:'تصدير CSV',pollAll:'لكل الطلاب',pollAllStudents:'استطلاع لكل الطلاب (مش لطلاب مدرس معيّن)',pollNeedQ:'اكتب السؤال واختيارين على الأقل',pollDup:'فيه اختيارات مكررة',pollEndL:'تاريخ انتهاء التصويت (اختياري)',pollEnds:'ينتهي',pollEndPast:'التاريخ لازم يكون بعد دلوقتي',pollMaxQ:'الحد الأقصى 10 أسئلة في الاستطلاع',pollMaxOpt:'الحد الأقصى 8 اختيارات للسؤال',pollHintT:'اعمل استطلاع بسؤال أو أكتر، وتابع مين صوّت ومين لسه. الطالب مش بيشوف النتايج.',pollHintS:'صوّت مرة واحدة بس، ومش هتقدر تغيّر صوتك بعد كده.'});
+Object.assign(T.en,{polls:'Polls',pollNew:'New poll',pollQ:'Question text',pollQs:'Questions',pollOpts:'Options',pollOpt:'Option',pollAddOpt:'Add option',pollAddQ:'＋ Add question',pollOpen:'Open',pollClosed:'Closed',pollEnded:'Ended',pollClose:'Close voting',pollReopen:'Reopen voting',pollRes:'Results',pollVoted:'Voted',pollPending:'Not voted yet',pollStudents:'Students',pollVote:'Vote',pollDone:'Your vote is recorded ✓',pollPick:'Answer every question first',pollChoice:'Choice',pollQShort:'Q',pollWhen:'Voted at',pollNoVotes:'No votes yet',pollCsv:'Export CSV',pollAll:'All students',pollAllStudents:'Poll for all students (not one teacher\'s students)',pollNeedQ:'Write the question and at least 2 options',pollDup:'Duplicate options',pollEndL:'Voting end date (optional)',pollEnds:'Ends',pollEndPast:'The date must be in the future',pollMaxQ:'A poll can have at most 10 questions',pollMaxOpt:'At most 8 options per question',pollHintT:'Create a poll with one or more questions, then track who voted and who has not. Students never see the results.',pollHintS:'You vote once and cannot change your vote.'});
 const D={lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}};
 let gUnsubs=[],gKey='';
 const S={lang:LS.g('lang','ar'),theme:LS.g('theme','auto'),view:'intro',user:null,menu:false,bell:false,q:'',sq:'',ft:'',brand:LS.g('brand',''),banner:null,bg:'',pf:'all',pt:''};
@@ -390,12 +406,12 @@ else h=app();
 a.innerHTML=`<main>${h}</main>${footer()}`;
 if(S.view==='teachers'&&isAdmin())loadCounts();
 if(isAdmin()&&['home','teachers','reports'].includes(S.view)&&!D.adm.loaded)loadAdm();
-if(['students','home','teachers','reports'].includes(S.view)&&isAdmin()&&!D.allLoaded){D.allLoaded=true;loadAllStudents()}
+if(['students','home','teachers','reports','polls'].includes(S.view)&&isAdmin()&&!D.allLoaded){D.allLoaded=true;loadAllStudents()}
 if(S.q&&$('#res'))doSearch()}
 
 const teacherCards=()=>D.teachers.filter(x=>x.id!==S.user.id).map(x=>{const j=(S.user.teachers||[]).includes(x.id),p=D.myReqs.some(r=>r.teacherId===x.id);return `<div class="row"><div class="who">${av(x)}<b>${esc(x.name)}</b></div><div>${j?`<span class="badge g">${t('joined')}</span>`:p?`<span class="sm">${t('pending')}</span> <button class="btn g s" onclick="cancelReq('${esc(x.id)}')">✖</button>`:`<button class="btn p" onclick="askGrade('${esc(x.id)}')">${t('joinReq')}</button>`}</div></div>`}).join('')||`<p>${t('noT')}</p>`;
 function app(){const v=S.view,ls=[...D.lessons].sort(byNew),T_=isT();
-const items=T_?[['home','🏠'],['lessons','📖'],['exams','📄'],['students','👥'],['reports','📊'],...(isAdmin()?[['teachers','🧑‍🏫']]:[]),['set','⚙️']]:[['home','🏠'],['teachers','🧑‍🏫'],['lessons','📖'],['exams','📄'],['perf','📈'],['set','⚙️']];
+const items=T_?[['home','🏠'],['lessons','📖'],['exams','📄'],['students','👥'],['reports','📊'],['polls','🗳️'],...(isAdmin()?[['teachers','🧑‍🏫']]:[]),['set','⚙️']]:[['home','🏠'],['teachers','🧑‍🏫'],['lessons','📖'],['exams','📄'],['perf','📈'],['polls','🗳️'],['set','⚙️']];
 const watch=l=>lessonOut(l)?`<button class="btn g" disabled>🚫 ${t('watched')} ${vc(l.id)}/${+l.maxViews}</button>`:`<button class="btn p" onclick="view('${esc(l.id)}')">${watched(l.id)?'↻':'▶'} ${t('watch')}</button>`;
 let h=`<div class="top"><button class="ham" onclick="S.menu=true;R()"><i></i><i></i><i></i></button><span class="brandN" style="font-weight:900;color:var(--red)">${brand()}</span><div class="tright"><button class="avbtn" onclick="myPhoto()" title="${t('profileT')}">${avSm(myCard())}</button><button class="bell" onclick="toggleBell()">🔔${T_?`<b>${ls.length}</b>`:((D.msgs||[]).some(m=>!m.read)?`<b>${(D.msgs||[]).filter(m=>!m.read).length}</b>`:'')}</button><div class="tsw"><div class="sbar">🔍<input id="q" value="${esc(S.q)}" placeholder="${t('search')}" oninput="S.q=this.value;doSearch()"></div><div id="res" class="sres"></div></div></div></div>`;
 if(S.bell)h+=`<div class="drop">${T_?'':(D.msgs||[]).map(noteH).join('')}${ls.slice(0,4).map(l=>`<div class="sm" style="padding:6px 0">${esc(l.title)}</div>`).join('')||((!T_&&(D.msgs||[]).length)?'':`<div class="sm">${t('none')}</div>`)}</div>`;
@@ -432,7 +448,8 @@ if(v==='perf'){const subs=[...D.subs].sort((a,b)=>tsec(b.at)-tsec(a.at));h+=`<h2
 if(v==='set')h+=`<h2>${t('set')}</h2><div class="row"><b>${t('lang')}</b><select style="width:auto" onchange="S.lang=this.value;LS.s('lang',S.lang);R()"><option value="ar" ${S.lang==='ar'?'selected':''}>العربية</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div><div class="row"><b>${t('theme')}</b><div><button class="btn g" onclick="S.theme='light';LS.s('theme','light');R()">☀️ ${t('light')}</button> <button class="btn g" onclick="S.theme='dark';LS.s('theme','dark');R()">🌙 ${t('dark')}</button></div></div>${T_?`<div class="row"><b>${t('myProfile')}</b><button class="btn p" onclick="teacherForm('${esc(S.user.id)}')">✏️</button></div>`:''}${isAdmin()?`<h3>🏷️ ${t('brandT')}</h3><input id="bn" maxlength="40" value="${esc(S.brand||t('brand'))}"><div class="err" id="bnerr"></div><button class="btn p" onclick="saveBrand(this)">${t('save')}</button>`:''}<h3>🔒 ${t('cp')}</h3><input id="oldpw" type="password" autocomplete="current-password" placeholder="${t('cpOld')}"><input id="newpw" type="password" autocomplete="new-password" placeholder="${t('cpNew')}"><input id="confpw" type="password" autocomplete="new-password" placeholder="${t('cpConf')}"><div class="err" id="pwerr"></div><button class="btn p" onclick="changePassword()">${t('cpSave')}</button>`;
 
 if(v==='students'){const adm=isAdmin(),src=adm?D.all:D.students;
-  h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}<button class="btn s" onclick="noticeModal()">📣 ${t('addNotice')}</button></h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div><div id="st">${stList(S.sq)}</div>`}
+  h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}<button class="btn s" onclick="noticeModal()">📣 ${t('addNotice')}</button> <button class="btn p s" onclick="pollForm()">🗳️ ${t('pollNew')}</button></h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div><div id="st">${stList(S.sq)}</div>`}
+if(v==='polls')h+=pollsPage();
 if(v==='reports')h+=reportsPage();
 return h+'</div>'}
 
@@ -555,7 +572,7 @@ async function doSignup(){
 }
 async function resetOld(em){const e=$('#e');try{await auth.sendPasswordResetEmail(em);e.className='ok';e.textContent=S.lang==='ar'?'تم إرسال الرابط لإيميلك. غيّر كلمة السر ثم ارجع اضغط «إنشاء جديد» بنفس الإيميل وكلمة السر الجديدة.':'Link sent. Reset your password, then sign up again with the same email and the new password.'}catch(err){console.error(err);e.textContent=authMessage(err)}}
 function stop(){[...unsubs,...examUnsubs,...gUnsubs].forEach(f=>{try{f()}catch(e){}});unsubs=[];examUnsubs=[];gUnsubs=[];examKey='';gKey='';
-  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}})}
+  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls()}
 async function afterLogin(user){
   stop();
   let isAdm=false;
@@ -581,9 +598,10 @@ function startTeacher(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('submissions').where('teacherId','==',me),s=>{D.subs=s.docs.map(mk);rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);const m_=D.teachers.find(x=>x.id===S.user.id);if(m_&&m_.off&&!isAdmin()){alert(t('tOffMsg'));logout();return}rerender()});
   on(q('lessonViews'),s=>{D.views=s.docs.map(mk);rerender()});
+  watchPolls();watchVotes();
 }
 function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
-  on(c('users').doc(me),async s=>{const d=s.data()||{};if(d.ban&&d.ban>Date.now()){await logout();return}S.user={...S.user,...d,id:me,role:'s',teachers:d.teachers||[]};watchExams();rerender()});
+  on(c('users').doc(me),async s=>{const d=s.data()||{};if(d.ban&&d.ban>Date.now()){await logout();return}S.user={...S.user,...d,id:me,role:'s',teachers:d.teachers||[]};watchExams();watchPolls();watchVotes();rerender()});
   on(c('lessons').where('allowed','array-contains',me),s=>{D.lessonsA=s.docs.map(mk);mergeL()});
   on(c('groups').where('allowed','array-contains',me),s=>{D.groups=s.docs.map(mk);watchGroups()});
   on(c('requests').where('studentId','==',me),s=>{D.myReqs=s.docs.map(mk);rerender()});
@@ -591,6 +609,7 @@ function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('messages').where('studentId','==',me),s=>{D.msgs=s.docs.map(mk).sort((a,b)=>tsec(b.createdAt)-tsec(a.createdAt));rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);rerender()});
   on(c('lessonViews').where('studentId','==',me),s=>{D.views=s.docs.map(mk);rerender()});
+  watchPolls();watchVotes();
 }
 function watchGroups(){const key=D.groups.map(g=>g.id).sort().join(',');if(key===gKey){mergeL();return}gKey=key;gUnsubs.forEach(f=>f());gUnsubs=[];D.lessonsG={};
   D.groups.forEach(g=>gUnsubs.push(fsdb.collection('lessons').where('groupId','==',g.id).onSnapshot(s=>{D.lessonsG[g.id]=s.docs.map(mk);mergeL()},e=>console.error('gl',e))));mergeL()}
@@ -899,6 +918,117 @@ if(!/^\+?\d{10,15}$/.test(ph)){er.textContent=ar?'اكتب رقم هاتف صح�
 b.disabled=true;
 try{const photo=await imgToData(f,480,140000);await fsdb.collection('users').doc(S.user.id).update({photo,ph});S.user.photo=photo;S.user.ph=ph;document.getElementById('setupM').remove();R()}
 catch(e){console.error(e);er.textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
+
+/* ---------- استطلاعات الرأي (poll) ---------- */
+let POLLS=[],PVOTES=[],pollsBy={},pollUnsubs=[],voteUnsubs=[],pollKey='',voteKey='';
+function stopPolls(){pollUnsubs.forEach(f=>{try{f()}catch(e){}});voteUnsubs.forEach(f=>{try{f()}catch(e){}});pollUnsubs=[];voteUnsubs=[];pollsBy={};pollKey='';voteKey='';POLLS=[];PVOTES=[];
+  const pp=document.getElementById('pntc');if(pp)pp.remove();pollPopKey='';}
+const pollSort=a=>[...a].sort((x,y)=>tsec(y.createdAt)-tsec(x.createdAt));
+function pollMerge(){const m={};Object.values(pollsBy).forEach(a=>a.forEach(p=>m[p.id]=p));POLLS=Object.values(m);rerender();pollTick()}
+function watchPolls(){if(!S.user)return;const stu=S.user.role==='s',ids=stu?[...(S.user.teachers||[])].sort():[];
+  const k=stu?('s|'+ids.join(',')):('t|'+S.user.id+'|'+(isAdmin()?1:0));if(k===pollKey)return;
+  pollKey=k;pollUnsubs.forEach(f=>{try{f()}catch(e){}});pollUnsubs=[];pollsBy={};
+  if(!stu){const src=isAdmin()?fsdb.collection('polls'):fsdb.collection('polls').where('teacherId','==',S.user.id);
+    pollUnsubs.push(src.onSnapshot(s=>{pollsBy.me=s.docs.map(mk);pollMerge()},e=>console.error('polls',e)))}
+  else{ids.forEach(tid=>pollUnsubs.push(fsdb.collection('polls').where('teacherId','==',tid).onSnapshot(s=>{pollsBy[tid]=s.docs.map(mk);pollMerge()},e=>console.error('polls',e))));
+    pollUnsubs.push(fsdb.collection('polls').where('audience','==','all').onSnapshot(s=>{pollsBy.all=s.docs.map(mk);pollMerge()},e=>console.error('polls',e)))}}
+function watchVotes(){if(!S.user)return;const stu=S.user.role==='s';
+  const k=stu?('s|'+S.user.id):('t|'+S.user.id+'|'+(isAdmin()?1:0));if(k===voteKey)return;
+  voteKey=k;voteUnsubs.forEach(f=>{try{f()}catch(e){}});voteUnsubs=[];
+  const src=stu?fsdb.collection('pollVotes').where('studentId','==',S.user.id)
+    :(isAdmin()?fsdb.collection('pollVotes'):fsdb.collection('pollVotes').where('teacherId','==',S.user.id));
+  voteUnsubs.push(src.onSnapshot(s=>{PVOTES=s.docs.map(mk);rerender();pollTick()},e=>console.error('pollVotes',e)))}
+let pollPopKey='';
+function pollTick(){const el=document.getElementById('pntc'),ntc=document.getElementById('ntc');
+  const top=ntc?Math.round(ntc.getBoundingClientRect().bottom+12)+'px':'';
+  if(!S.user||S.user.role!=='s'){if(el)el.remove();pollPopKey='';return}
+  const p=pollSort(POLLS).find(x=>pOpen(x)&&!PVOTES.some(v=>v.pollId===x.id)&&!((S.pollX||{})[x.id]));
+  if(!p){if(el)el.remove();pollPopKey='';return}
+  if(el&&el.dataset.k===p.id){el.style.top=top;return}
+  if(document.querySelector('.mod,.lb'))return;
+  if(el)el.remove();
+  const qs=p.qs||[],d=document.createElement('div');d.id='pntc';d.dir='rtl';d.dataset.k=p.id;
+  const x=document.createElement('button');x.type='button';x.className='px';x.textContent='✖';x.setAttribute('aria-label','close');
+  x.onclick=()=>{S.pollX=S.pollX||{};S.pollX[p.id]=1;d.remove();pollPopKey=''};
+  const body=document.createElement('div');body.className='pbody';
+  body.innerHTML=`<div class="phead">🗳️ ${t('pollNew')}</div>`+qs.map((q,i)=>`<div class="pq">${qs.length>1?i+1+'. ':''}${esc(q.q)}</div>`+(q.opts||[]).map((o,j)=>`<label class="popt"><input type="radio" name="pp_${esc(p.id)}_${i}" value="${j}"> ${esc(o)}</label>`).join('')).join('')+`<div class="perr"></div><button type="button" class="psub">${t('pollVote')}</button>`;
+  body.querySelector('.psub').onclick=ev=>castVote(p.id,ev.currentTarget,'pp');
+  if(top)d.style.top=top;d.append(x,body);document.body.appendChild(d);pollPopKey=p.id}
+const pVotes=pid=>PVOTES.filter(v=>v.pollId===pid);
+const pWho=v=>{const u=(isAdmin()?D.all:D.students).find(x=>x.id===v.studentId)||{};
+  const n=[u.fn,u.sn,u.fam].filter(Boolean).join(' ')||u.name||v.name||'';
+  return {name:n,ph:u.ph||v.ph||''}};
+const pOpen=p=>!!p.open&&(!p.endAt||Date.now()<+p.endAt);
+const pDT=ms=>{const d=new Date(+ms);if(isNaN(d.getTime()))return '';const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const pTS=t=>{if(!t||!t.toDate)return '';const d=t.toDate(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function pollStudents(p){if((p.audience||'mine')==='all')return isAdmin()?D.all:D.students;
+  if(isAdmin())return D.all.filter(u=>(u.teachers||[]).includes(p.teacherId));return D.students}
+function pollsPage(){const T_=isT(),list=pollSort(POLLS);let h=`<h2>🗳️ ${t('polls')}</h2>`;
+  if(T_)h+=`<p class="sm">${t('pollHintT')}</p><button class="btn" onclick="pollForm()">＋ ${t('pollNew')}</button>`;
+  else h+=`<p class="sm">${t('pollHintS')}</p>`;
+  if(!list.length)return h+`<p>${t('none')}</p>`;
+  return h+list.map(p=>T_?pollCardT(p):pollCardS(p)).join('')}
+function pollCardT(p){const qs=p.qs||[],vs=pVotes(p.id),stu=pollStudents(p),pend=Math.max(0,stu.length-vs.length);
+  const tn=(D.teachers.find(x=>x.id===p.teacherId)||{}).name,op=pOpen(p);
+  return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc((qs[0]||{}).q||'')}${qs.length>1?` <span class="sm">(+${qs.length-1})</span>`:''}</b><span class="badge ${op?'g':''}">${op?t('pollOpen'):(p.open?t('pollEnded'):t('pollClosed'))}</span></div><div class="sm" style="margin:6px 0">${qs.length} ${t('pollQs')} · ${t('pollVoted')}: <b>${vs.length}</b> · ${t('pollPending')}: <b>${pend}</b>${p.endAt?` · ${t('pollEnds')}: <b><span dir="ltr">${esc(pDT(p.endAt))}</span></b>`:''}${isAdmin()&&p.teacherId!==S.user.id&&tn?` · ${t('teacherL')}: ${esc(tn)}`:''}${(p.audience||'mine')==='all'?` · <span class="badge">${t('pollAll')}</span>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn p s" onclick="pollResults('${esc(p.id)}')">📊 ${t('pollRes')}</button><button class="btn g s" onclick="togglePoll('${esc(p.id)}')">${op?'🔒 '+t('pollClose'):'🔓 '+t('pollReopen')}</button><button class="btn s" onclick="delPoll('${esc(p.id)}')">🗑 ${t('del')}</button></div></div>`}
+function pollCardS(p){const qs=p.qs||[],v=PVOTES.find(x=>x.pollId===p.id),tc=D.teachers.find(x=>x.id===p.teacherId);
+  const bits=[];if(tc)bits.push(esc(tc.name));if(qs.length>1)bits.push(qs.length+' '+t('pollQs'));
+  if(p.endAt&&pOpen(p))bits.push(t('pollEnds')+': <span dir="ltr">'+esc(pDT(p.endAt))+'</span>');
+  if((p.audience||'mine')==='all')bits.push(t('pollAll'));
+  const head=`<div class="sm">${bits.join(' · ')}</div>`;
+  let inner='';
+  if(v)inner=`<div class="ok">${t('pollDone')}</div>`+qs.map((q,i)=>`<div class="sm" style="margin-top:6px">${qs.length>1?i+1+'. ':''}${esc(q.q)} — <b>${esc((q.opts||[])[+((v.ans||[])[i])]||'—')}</b></div>`).join('');
+  else if(!pOpen(p))inner=`<div style="margin:6px 0">${qs.map((q,i)=>`<div class="sm">${qs.length>1?i+1+'. ':''}${esc(q.q)}</div>`).join('')}</div><div class="sm">${p.open?t('pollEnded'):t('pollClosed')}</div>`;
+  else inner=qs.map((q,i)=>`<div class="qb"><b class="sm">${qs.length>1?i+1+'. ':''}${esc(q.q)}</b><div class="q">${(q.opts||[]).map((o,j)=>`<label><input type="radio" name="po_${esc(p.id)}_${i}" value="${j}"> ${esc(o)}</label>`).join('')}</div></div>`).join('')+`<div class="err" id="pe_${esc(p.id)}"></div><button class="btn" onclick="castVote('${esc(p.id)}',this)">${t('pollVote')}</button>`;
+  return `<div class="row" style="display:block">${head}${inner}</div>`}
+async function castVote(pid,b,pfx){pfx=pfx||'po';const p=POLLS.find(x=>x.id===pid);if(!p)return;const qs=p.qs||[];
+  const er=pfx==='pp'?document.querySelector('#pntc .perr'):$('#pe_'+pid);
+  const ans=[];for(let i=0;i<qs.length;i++){const r=document.querySelector(`input[name="${pfx}_${pid}_${i}"]:checked`);
+    if(!r){if(er)er.textContent=t('pollPick');return}ans.push(+r.value)}
+  if(b)b.disabled=true;
+  try{await fsdb.collection('pollVotes').doc(pid+'_'+S.user.id).set({pollId:pid,studentId:S.user.id,teacherId:p.teacherId,name:fullName(),ph:S.user.ph||'',ans,at:FV.serverTimestamp()});
+    const pp=document.getElementById('pntc');if(pp)pp.remove();pollPopKey=''}
+  catch(e){console.error(e);if(b)b.disabled=false;if(er)er.textContent=t('errG')+' '+(e.code||'')}}
+const pollOptRow=()=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><input class="popt" style="flex:1;min-width:0;margin:0" maxlength="120" placeholder="${t('pollOpt')}"><button type="button" class="btn g s" style="flex:none" onclick="this.parentNode.remove()">✖</button></div>`;
+const pollQBlock=()=>`<div class="qb pqb"><div style="display:flex;gap:6px;align-items:center"><input class="pqq" style="flex:1;min-width:0;margin:0" maxlength="300" placeholder="${t('pollQ')}"><button type="button" class="btn g s" style="flex:none" onclick="this.closest('.pqb').remove()">✖</button></div><div class="pos">${pollOptRow()}${pollOptRow()}</div><button type="button" class="btn g s" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',pollOptRow())">＋ ${t('pollAddOpt')}</button></div>`;
+function pollForm(){modal(`<h3>🗳️ ${t('pollNew')}</h3><div id="pqs">${pollQBlock()}</div><button type="button" class="btn g" style="margin-top:6px" onclick="$('#pqs').insertAdjacentHTML('beforeend',pollQBlock())">${t('pollAddQ')}</button><label class="sm" style="display:block;margin-top:12px">${t('pollEndL')}</label><input id="pend" type="datetime-local">${isAdmin()?`<label class="sm" style="display:block;margin-top:8px"><input type="checkbox" id="pall" checked style="width:auto;margin-inline-end:6px"> ${t('pollAllStudents')}</label>`:''}<div class="err" id="pollerr"></div><button class="btn" onclick="savePoll(this)">${t('save')}</button>`)}
+async function savePoll(b){const er=$('#pollerr'),blocks=[...document.querySelectorAll('#pqs .pqb')];
+  if(blocks.length>10){if(er)er.textContent=t('pollMaxQ');return}
+  const qs=[];for(const bl of blocks){const q=bl.querySelector('.pqq').value.trim(),opts=[...bl.querySelectorAll('.pos .popt')].map(i=>i.value.trim()).filter(Boolean);
+    if(!q||opts.length<2){if(er)er.textContent=t('pollNeedQ');return}
+    if(opts.length>8){if(er)er.textContent=t('pollMaxOpt');return}
+    if(new Set(opts).size!==opts.length){if(er)er.textContent=t('pollDup');return}
+    qs.push({q,opts})}
+  if(!qs.length){if(er)er.textContent=t('pollNeedQ');return}
+  const ev=$('#pend').value,endAt=ev?new Date(ev).getTime():0;
+  if(ev&&(!endAt||endAt<=Date.now())){if(er)er.textContent=t('pollEndPast');return}
+  b.disabled=true;
+  const audience=(isAdmin()&&$('#pall')&&$('#pall').checked)?'all':'mine';
+  try{await fsdb.collection('polls').add({teacherId:S.user.id,teacherName:(myCard()||{}).name||fullName(),qs,open:true,endAt,audience,createdAt:FV.serverTimestamp()});
+    b.closest('.mod').remove();rerender()}
+  catch(e){console.error(e);if(er)er.textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
+async function togglePoll(pid){const p=POLLS.find(x=>x.id===pid);if(!p)return;
+  try{await fsdb.collection('polls').doc(pid).update(pOpen(p)?{open:false}:{open:true,endAt:0})}
+  catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+async function delPoll(pid){if(!confirm(t('confirmDel')))return;const vs=pVotes(pid);
+  try{await fsdb.collection('polls').doc(pid).delete();
+    for(let i=0;i<vs.length;i+=400){const bt=fsdb.batch();vs.slice(i,i+400).forEach(v=>bt.delete(fsdb.collection('pollVotes').doc(v.id)));await bt.commit()}}
+  catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+function pollResults(pid){const p=POLLS.find(x=>x.id===pid);if(!p)return;
+  if(isAdmin()&&!D.allLoaded)loadAllStudents();
+  const qs=p.qs||[],vs=[...pVotes(pid)].sort((a,b)=>tsec(b.at)-tsec(a.at)),stu=pollStudents(p),tot=vs.length,pend=Math.max(0,stu.length-tot);
+  const blocks=qs.map((q,i)=>{const opts=q.opts||[],cnt=opts.map((o,j)=>vs.filter(v=>+((v.ans||[])[i])===j).length);
+    const bars=opts.map((o,j)=>{const pc=tot?Math.round(cnt[j]/tot*100):0;
+      return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(o)}</span><span class="sm">${cnt[j]} · ${pc}%</span></div><div class="nbar" style="margin-top:4px"><i style="width:${pc}%"></i></div></div>`}).join('');
+    return `<div class="qb"><b>${qs.length>1?i+1+'. ':''}${esc(q.q)}</b>${bars}</div>`}).join('');
+  const head=qs.map((q,i)=>`<th title="${esc(q.q)}">${t('pollQShort')}${qs.length>1?i+1:''}</th>`).join('');
+  const rows=vs.map(v=>{const w=pWho(v);return `<tr><td>${esc(w.name)}</td><td dir="ltr" style="text-align:start">${esc(w.ph)}</td>${qs.map((q,i)=>`<td>${esc((q.opts||[])[+((v.ans||[])[i])]||'—')}</td>`).join('')}<td class="sm"><span dir="ltr">${esc(pTS(v.at))}</span></td></tr>`}).join('')||`<tr><td colspan="${3+qs.length}" class="sm">${t('pollNoVotes')}</td></tr>`;
+  modal(`<h3>📊 ${esc((qs[0]||{}).q||'')}</h3><div class="stat4" style="margin:10px 0"><div><b>${tot}</b><span>${t('pollVoted')}</span></div><div><b>${pend}</b><span>${t('pollPending')}</span></div></div><div class="sm">${t('pollStudents')}: <b>${stu.length}</b></div>${blocks}<div class="twrap"><table class="tbl ptbl"><thead><tr><th>${t('colName')}</th><th>${t('colPhone')}</th>${head}<th>${t('pollWhen')}</th></tr></thead><tbody>${rows}</tbody></table></div><p><button class="btn p s" onclick="exportPoll('${esc(pid)}')">⬇ ${t('pollCsv')}</button></p>`)}
+setInterval(pollTick,1500);
+function exportPoll(pid){const p=POLLS.find(x=>x.id===pid);if(!p)return;
+  const qs=p.qs||[],vs=[...pVotes(pid)].sort((a,b)=>tsec(b.at)-tsec(a.at));
+  const head=[t('colName'),t('colPhone'),...qs.map((q,i)=>t('pollQShort')+(qs.length>1?i+1:'')),t('pollWhen')];
+  dlCsv('poll-'+new Date().toISOString().slice(0,10)+'.csv',[head,...vs.map(v=>{const w=pWho(v);return [w.name,w.ph,...qs.map((q,i)=>(q.opts||[])[+((v.ans||[])[i])]||''),v.at&&v.at.toDate?v.at.toDate().toLocaleString():'']})])}
 
 theme();R();applyBrand();
 auth.onAuthStateChanged(user=>{if(user){if(!S.user&&!SIGNING)afterLogin(user)}else if(S.user){stop();S.user=null;S.view='intro';R()}});
