@@ -299,6 +299,9 @@ a.l{color:var(--nblue)}
 #pntc .popt input{width:auto;margin:0;flex:none}
 #pntc .perr{color:#ffd95a;font-weight:700;font-size:.85rem;min-height:1em;margin-top:6px}
 #pntc .psub{width:100%;margin-top:8px;border:0;border-radius:10px;background:#fff;color:#1f4fc4;font-weight:900;padding:12px;cursor:pointer}
+.gbox{margin:14px 0}
+.gbox .row.ghd{margin:0 0 8px;align-items:center}
+.gbox .gbd{margin-inline-start:10px;padding-inline-start:10px;border-inline-start:3px solid #14513d33}
 @media(max-width:600px){#pntc{top:84px;padding:14px}}
 /* استطلاعات الرأي: خلايا جدول النتائج تتلفّ بدل ما تتقطع */
 .ptbl th,.ptbl td{white-space:normal;padding:8px 6px;font-size:.8em}
@@ -338,6 +341,7 @@ const t=k=>(T[S.lang]&&T[S.lang][k])||T.ar[k]||k,$=s=>document.querySelector(s);
 const isT=()=>S.user&&S.user.role==='t',isAdmin=()=>S.user&&S.user.admin;
 const mk=d=>({...d.data(),id:d.id});
 const byNew=(a,b)=>Number(b.id)-Number(a.id);
+const byOrder=(a,b)=>(+a.order||0)-(+b.order||0)||byNew(a,b);
 const watched=id=>!isT()&&vc(id)>0;
 const vc=id=>{const v=D.views.find(x=>x.lessonId===String(id));return v?v.count:0};
 const lessonOut=l=>{const m=+l.maxViews||0;return !isT()&&m>0&&vc(l.id)>=m};
@@ -429,12 +433,20 @@ if(v==='teachers'){
   else{h+=`<h2>${t('availT')}</h2><p class="sm">${t('pickT')}</p>${teacherCards()}`}
 }
 
-if(v==='lessons'){const gs=[...D.groups].sort(byNew);
+if(v==='lessons'){const gs=[...D.groups].sort(byOrder);
   const row=l=>`<div class="row"><b>${esc(l.title)}${l.grade?` <span class="badge">🎓 ${gname(l.grade)}</span>`:''}${T_?` <span class="sm">👥 ${D.views.filter(v=>v.lessonId===l.id).length} · 👁 ${D.views.filter(v=>v.lessonId===l.id).reduce((a,v)=>a+v.count,0)}${+l.maxViews?' · ≤'+l.maxViews:''}</span>`:` ${vInfo(l)}`}</b><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${watch(l)}${T_?`<button class="btn g s" title="${t('viewsBtn')}" onclick="editViews('${esc(l.id)}')">👁 ${t('viewsBtn')}</button>`:''}${T_?`<select style="width:auto;margin:0" onchange="moveLesson('${esc(l.id)}',this.value)"><option value="">${t('noGroup')}</option>${gs.map(g=>`<option value="${esc(g.id)}" ${l.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select><button class="btn s" onclick="delItem('lessons','${esc(l.id)}')">🗑</button>`:''}</div></div>`;
   h+=`<h2>${t('lessons')}</h2>${T_?`<button class="btn" onclick="addLesson()">＋ ${t('addL')}</button> <button class="btn p" onclick="newGroup()">${t('newGroup')}</button>`:''}`;
-  gs.forEach(g=>{const arr=ls.filter(l=>l.groupId===g.id);h+=`<div class="grp"><h3>📁 ${esc(g.name)} (${arr.length})</h3>${T_?`<button class="btn s" onclick="delGroup('${esc(g.id)}')">🗑 ${t('del')}</button>`:''}</div>${arr.map(row).join('')||`<p class="sm">—</p>`}`});
+  if(T_){
+  gs.forEach(g=>{const arr=ls.filter(l=>l.groupId===g.id);h+=`<div class="grp"><h3>📁 ${esc(g.name)} (${arr.length})</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g s" onclick="editGroup('${esc(g.id)}')">✏️</button>${arr.length?`<button class="btn g s" title="${t('syncGT')}" onclick="syncG('${esc(g.id)}')">⟳</button>`:''}<button class="btn s" onclick="delGroup('${esc(g.id)}')">🗑 ${t('del')}</button></div></div>${arr.map(row).join('')||`<p class="sm">—</p>`}`});
   const rest=ls.filter(l=>!l.groupId||!gs.some(g=>g.id===l.groupId));
   if(rest.length||!gs.length)h+=(gs.length?`<div class="grp"><h3>${t('noGroup')}</h3></div>`:'')+(rest.map(row).join('')||`<p>${t('none')}</p>`)}
+  else{const known=new Set(gs.map(g=>g.id)),lone=ls.filter(l=>!l.groupId||!known.has(l.groupId));
+    const gcard=(k,nm,arr)=>{const dn=arr.filter(l=>vc(l.id)>0).length,op=!!(S.og&&S.og[k]);
+      return `<div class="gbox"><div class="row ghd"><div><b>📁 ${esc(nm)}</b><div class="sm">${arr.length===1?(S.lang==='ar'?'درس واحد':'1 lesson'):arr.length+' '+t('lessonsN')}${dn?` · ✓ ${dn}/${arr.length} ${t('watched')}`:''}</div></div><button class="btn ${op?'g':'p'} s" onclick="togGO('${esc(k)}')">${op?'▾ '+t('close'):'▸ '+t('open')}</button></div>${op?`<div class="gbd">${arr.map(row).join('')}</div>`:''}</div>`};
+    gs.forEach(g=>{const arr=ls.filter(l=>l.groupId===g.id);if(arr.length)h+=gcard(g.id,g.name,arr)});
+    if(lone.length)h+=gcard('__none',t('noGroup'),lone);
+    if(!gs.length&&!lone.length)h+=`<p>${t('none')}</p>`}
+}
 
 if(v==='exams'){h+=`<h2>${t('exams')}</h2>${T_?`<button class="btn" onclick="addExam()">＋ ${t('addE')}</button>`:''}`;
   h+=[...D.exams].filter(e=>T_||!e.grade||e.grade===myGrade(e.teacherId)).sort(byNew).map(e=>{
@@ -481,8 +493,13 @@ const gOf=u=>(u.grades||{})[gradeKey()]||'';
 return tb+['1','2','3',''].map(g=>{const a=f.filter(u=>gOf(u)===g);return a.length?`<div class="grp"><h3>🎓 ${gname(g)} (${a.length})</h3></div>`+a.map(rowH).join(''):''}).join('')||`<p>${t('nf')}</p>`}
 function drawStudents(){const c=$('#st');if(c)c.innerHTML=stList(S.sq)}
 function allow(sid){const u=(isAdmin()?D.all:D.students).find(x=>x.id===sid);if(!u)return;
-modal(`<h3>${t('allow')}</h3><div class="sm">${esc(u.fn)} ${esc(u.fam)}</div>${D.groups.length?`<h4>📁 ${t('grantG')}</h4>${[...D.groups].sort(byNew).map(g=>`<label class="row"><span>📁 ${esc(g.name)}</span><input type="checkbox" style="width:auto" ${(g.allowed||[]).includes(sid)?'checked':''} onchange="togG('${esc(sid)}','${esc(g.id)}',this)"></label>`).join('')}`:''}<h4>📘 ${t('grantL')}</h4>${[...D.lessons].sort(byNew).map(l=>`<label class="row"><span>${esc(l.title)}</span><input type="checkbox" style="width:auto" ${(l.allowed||[]).includes(sid)?'checked':''} onchange="tog('${esc(sid)}','${esc(l.id)}',this)"></label>`).join('')||`<p>${t('none')}</p>`}`)}
-async function togG(sid,gid,box){try{await fsdb.collection('groups').doc(gid).update({allowed:box.checked?FV.arrayUnion(sid):FV.arrayRemove(sid)});const g=D.groups.find(x=>x.id===gid);g.allowed=(g.allowed||[]).filter(i=>i!==sid);if(box.checked)g.allowed.push(sid)}catch(e){console.error(e);box.checked=!box.checked;alert(t('errG')+' '+(e.code||''))}}
+modal(`<h3>${t('allow')}</h3><div class="sm">${esc(u.fn)} ${esc(u.fam)}</div>${D.groups.length?`<h4>📁 ${t('grantG')}</h4>${[...D.groups].sort(byOrder).map(g=>`<label class="row"><span>📁 ${esc(g.name)}</span><input type="checkbox" style="width:auto" ${(g.allowed||[]).includes(sid)?'checked':''} onchange="togG('${esc(sid)}','${esc(g.id)}',this)"></label>`).join('')}`:''}<h4>📘 ${t('grantL')}</h4>${[...D.lessons].sort(byNew).map(l=>`<label class="row"><span>${esc(l.title)}</span><input type="checkbox" style="width:auto" ${(l.allowed||[]).includes(sid)?'checked':''} onchange="tog('${esc(sid)}','${esc(l.id)}',this)"></label>`).join('')||`<p>${t('none')}</p>`}`)}
+async function togG(sid,gid,box){try{const bt=fsdb.batch(),ch=box.checked?FV.arrayUnion(sid):FV.arrayRemove(sid);
+  bt.update(fsdb.collection('groups').doc(gid),{allowed:ch});
+  D.lessons.filter(l=>l.groupId===gid).forEach(l=>bt.update(fsdb.collection('lessons').doc(l.id),{allowed:ch}));
+  await bt.commit();
+  const g=D.groups.find(x=>x.id===gid);if(g){g.allowed=(g.allowed||[]).filter(i=>i!==sid);if(box.checked)g.allowed.push(sid)}
+  D.lessons.filter(l=>l.groupId===gid).forEach(l=>{l.allowed=(l.allowed||[]).filter(i=>i!==sid);if(box.checked)l.allowed.push(sid)})}catch(e){console.error(e);box.checked=!box.checked;alert(t('errG')+' '+(e.code||''))}}
 async function tog(sid,lid,box){try{await fsdb.collection('lessons').doc(lid).update({allowed:box.checked?FV.arrayUnion(sid):FV.arrayRemove(sid)});const l=D.lessons.find(x=>x.id===lid);l.allowed=(l.allowed||[]).filter(i=>i!==sid);if(box.checked)l.allowed.push(sid)}catch(e){console.error(e);box.checked=!box.checked;alert(t('errG')+' '+(e.code||''))}}
 async function ban(uid){const u=(isAdmin()?D.all:D.students).find(x=>x.id===uid);const nb=(u.ban&&u.ban>Date.now())?0:Date.now()+864e5;
   try{await fsdb.collection('users').doc(uid).update({ban:nb});u.ban=nb;drawStudents()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
@@ -507,11 +524,23 @@ function profile(){if(isT()){teacherForm(S.user.id);return}const u=S.user;const 
 modal(`<div class="who">${av({photo:u.photo,name:fullName()})}<div><b>${esc(fullName())}</b><div class="sm">${esc(u.email||u.gm)}</div></div></div><div class="sm" style="line-height:2;margin:10px 0">📱 ${esc(u.ph)} · 👨 ${esc(u.fp)}<br>🧑‍🏫 ${esc(names)||'—'}<br>${t('joinedAt')}: ${esc(tstr(u.createdAt))}</div><label class="sm">${t('changePhoto')}</label><input id="pf" type="file" accept="image/*"><div class="err" id="perr"></div><button class="btn p" onclick="savePhoto(this)">${t('save')}</button>`)}
 async function savePhoto(b){const f=$('#pf').files[0];if(!f)return;b.disabled=true;try{const photo=await imgToData(f,480,140000);await fsdb.collection('users').doc(S.user.id).update({photo});S.user.photo=photo;b.closest('.mod').remove();R()}catch(e){console.error(e);$('#perr').textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
 /* ---------- groups ---------- */
-function newGroup(){modal(`<h3>${t('newGroup')}</h3>${field('gn','groupName')}<div class="err" id="gerr"></div><button class="btn" onclick="saveGroup(this)">${t('save')}</button>`)}
-async function saveGroup(b){const name=$('#gn').value.trim();if(!name){$('#gerr').textContent=t('groupName');return}b.disabled=true;
-  try{await fsdb.collection('groups').doc(String(Date.now())).set({name,teacherId:S.user.id,allowed:[],createdAt:FV.serverTimestamp()});b.closest('.mod').remove();rerender()}catch(e){console.error(e);$('#gerr').textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
+function newGroup(){const nx=(D.groups||[]).reduce((m,g)=>Math.max(m,+g.order||0),0)+1;modal(`<h3>${t('newGroup')}</h3>${field('gn','groupName')}<label class="sm">${t('orderL')}</label><input id="go" type="number" min="0" value="${nx}"><div class="err" id="gerr"></div><button class="btn" onclick="saveGroup(this)">${t('save')}</button>`)}
+function editGroup(gid){const g=(D.groups||[]).find(x=>x.id===gid);if(!g)return;modal(`<h3>✏️ ${t('editG')}</h3><input id="gn" value="${esc(g.name)}" placeholder="${t('groupName')}"><label class="sm">${t('orderL')}</label><input id="go" type="number" min="0" value="${+g.order||0}"><div class="err" id="gerr"></div><button class="btn" onclick="saveGroup(this,'${esc(gid)}')">${t('save')}</button>`)}
+async function saveGroup(b,gid){const name=$('#gn').value.trim(),go=$('#go'),ord=Math.max(0,parseInt(go&&go.value)||0);if(!name){$('#gerr').textContent=t('groupName');return}b.disabled=true;
+  try{if(gid)await fsdb.collection('groups').doc(gid).update({name,order:ord});
+      else await fsdb.collection('groups').doc(String(Date.now())).set({name,order:ord,teacherId:S.user.id,allowed:[],createdAt:FV.serverTimestamp()});
+      b.closest('.mod').remove();rerender()}catch(e){console.error(e);$('#gerr').textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
 async function delGroup(gid){if(!confirm(t('confirmDel')))return;try{const bt=fsdb.batch();D.lessons.filter(l=>l.groupId===gid).forEach(l=>bt.update(fsdb.collection('lessons').doc(l.id),{groupId:''}));bt.delete(fsdb.collection('groups').doc(gid));await bt.commit()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
-async function moveLesson(lid,gid){try{await fsdb.collection('lessons').doc(lid).update({groupId:gid||''})}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+async function moveLesson(lid,gid){try{const g=(D.groups||[]).find(x=>x.id===gid),mem=(g&&g.allowed)||[],u={groupId:gid||''};if(mem.length)u.allowed=FV.arrayUnion(...mem);
+  await fsdb.collection('lessons').doc(lid).update(u);
+  const l=D.lessons.find(x=>x.id===lid);if(l){l.groupId=gid||'';if(mem.length){l.allowed=l.allowed||[];mem.forEach(id=>{if(!l.allowed.includes(id))l.allowed.push(id)})}}
+}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+function togGO(k){S.og=S.og||{};S.og[k]=!S.og[k];R()}
+async function syncG(gid){const g=(D.groups||[]).find(x=>x.id===gid);if(!g)return;const mem=g.allowed||[],lss=D.lessons.filter(l=>l.groupId===gid);
+  if(!mem.length||!lss.length){alert(t('syncNone'));return}
+  try{for(let i=0;i<lss.length;i+=350){const bt=fsdb.batch();lss.slice(i,i+350).forEach(l=>bt.update(fsdb.collection('lessons').doc(l.id),{allowed:FV.arrayUnion(...mem)}));await bt.commit()}
+    lss.forEach(l=>{l.allowed=[...new Set([...(l.allowed||[]),...mem])]});
+    alert(t('syncOk').replace('{n}',lss.length));rerender()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
 /* ---------- teachers (admin) ---------- */
 async function loadCounts(){await Promise.all(D.teachers.map(async x=>{try{const s=await fsdb.collection('users').where('teachers','array-contains',x.id).get();const el=document.getElementById('cnt_'+x.id);if(el)el.textContent=s.size}catch(e){console.error(e)}}))}
 function imgToData(file,max=200,lim=0){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);let q=.85,o=c.toDataURL('image/jpeg',q);while(lim&&o.length>lim&&q>.35){q-=.1;o=c.toDataURL('image/jpeg',q)}if(lim&&o.length>lim)return rej(new Error('big'));res(o)};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
@@ -611,8 +640,7 @@ function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('lessonViews').where('studentId','==',me),s=>{D.views=s.docs.map(mk);rerender()});
   watchPolls();watchVotes();
 }
-function watchGroups(){const key=D.groups.map(g=>g.id).sort().join(',');if(key===gKey){mergeL();return}gKey=key;gUnsubs.forEach(f=>f());gUnsubs=[];D.lessonsG={};
-  D.groups.forEach(g=>gUnsubs.push(fsdb.collection('lessons').where('groupId','==',g.id).onSnapshot(s=>{D.lessonsG[g.id]=s.docs.map(mk);mergeL()},e=>console.error('gl',e))));mergeL()}
+function watchGroups(){mergeL()}
 function mergeL(){const m={};D.lessonsA.forEach(l=>m[l.id]=l);Object.values(D.lessonsG).forEach(a=>a.forEach(l=>m[l.id]=l));D.lessons=Object.values(m);rerender()}
 function watchExams(){const key=(S.user.teachers||[]).join(',');if(key===examKey)return;examKey=key;examUnsubs.forEach(f=>f());examUnsubs=[];D.examsBy={};D.exams=[];
   (S.user.teachers||[]).forEach(tid=>{examUnsubs.push(fsdb.collection('exams').where('teacherId','==',tid).onSnapshot(s=>{D.examsBy[tid]=s.docs.map(mk);D.exams=[].concat(...Object.values(D.examsBy));rerender()},e=>console.error('exams',e)))})}
@@ -647,13 +675,15 @@ function editViews(lid){const l=D.lessons.find(x=>x.id===lid);if(!l)return;const
   modal(`<h3>👁 ${t('viewsTitle')}</h3><div class="sm">${esc(l.title)}</div><label class="sm">${t('maxViewsL')}</label><input id="mv" type="number" min="0" value="${+l.maxViews||0}"><div class="err" id="mverr"></div><button class="btn" onclick="saveMaxViews('${esc(lid)}',this)">${t('save')}</button><h4>${t('viewsStat')}: ${vs.length} · ${t('viewsTot')}: ${vs.reduce((a,v)=>a+v.count,0)}</h4>${vs.map(v=>{const u=src.find(x=>x.id===v.studentId);return `<div class="row"><span>${esc(u?(u.fn+' '+(u.fam||'')).trim():v.studentId)} · 👁 ${v.count}${+l.maxViews?'/'+l.maxViews:''}</span><button class="btn s" onclick="resetViews('${esc(v.id)}',this)">${t('resetV')}</button></div>`}).join('')||`<p class="sm">${t('noViewsYet')}</p>`}`)}
 async function saveMaxViews(lid,b){const n=Math.max(0,parseInt($('#mv').value)||0);b.disabled=true;try{await fsdb.collection('lessons').doc(lid).update({maxViews:n});const l=D.lessons.find(x=>x.id===lid);if(l)l.maxViews=n;b.closest('.mod').remove();rerender()}catch(e){console.error(e);$('#mverr').textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
 async function resetViews(did,b){try{await fsdb.collection('lessonViews').doc(did).delete();D.views=D.views.filter(v=>v.id!==did);b.closest('.row').remove()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
-function addLesson(){modal(`<h3>${t('addL')}</h3>${field('lt','title')}<label class="sm">${t('link')||''}</label><input id="lu" type="url" dir="ltr" placeholder="https://youtu.be/..."><label class="sm">${t('groupsT')}</label><select id="lg"><option value="">${t('noGroup')}</option>${[...D.groups].sort(byNew).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><label class="sm">${t('forGrade')}</label><select id="lgr">${gradeOpts(t('manualGrade'))}</select><label class="sm">${t('maxViewsL')}</label><input id="lmv" type="number" min="0" value="0"><div class="err" id="lessonerr"></div><button class="btn" onclick="saveLesson(this)">${t('save')}</button>`)}
+function addLesson(){modal(`<h3>${t('addL')}</h3>${field('lt','title')}<label class="sm">${t('link')||''}</label><input id="lu" type="url" dir="ltr" placeholder="https://youtu.be/..."><label class="sm">${t('groupsT')}</label><select id="lg"><option value="">${t('noGroup')}</option>${[...D.groups].sort(byOrder).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><label class="sm">${t('forGrade')}</label><select id="lgr">${gradeOpts(t('manualGrade'))}</select><label class="sm">${t('maxViewsL')}</label><input id="lmv" type="number" min="0" value="0"><div class="err" id="lessonerr"></div><button class="btn" onclick="saveLesson(this)">${t('save')}</button>`)}
 async function saveLesson(b){
   const ti=$('#lt').value.trim(),url=$('#lu').value.trim(),msg=$('#lessonerr'),ar=S.lang==='ar';
   if(!ti){msg.textContent=ar?'اكتب عنوان الدرس.':'Enter a title.';return}
   if(!/^https?:\/\//i.test(url)){msg.textContent=ar?'الصق رابط الدرس (يبدأ بـ https://).':'Paste the link (starts with https://).';return}
   b.disabled=true;
-  try{await fsdb.collection('lessons').doc(String(Date.now())).set({title:ti,url,teacherId:S.user.id,groupId:$('#lg').value||'',grade:$('#lgr').value,maxViews:Math.max(0,parseInt($('#lmv').value)||0),allowed:(D.students||[]).filter(u=>$('#lgr').value&&(u.grades||{})[S.user.id]===$('#lgr').value).map(u=>u.id),createdAt:FV.serverTimestamp()});b.closest('.mod').remove();rerender()}
+  const gg=(D.groups||[]).find(x=>x.id===($('#lg').value||'')),al=new Set((D.students||[]).filter(u=>$('#lgr').value&&(u.grades||{})[S.user.id]===$('#lgr').value).map(u=>u.id));
+  if(gg)(gg.allowed||[]).forEach(id=>al.add(id));
+  try{await fsdb.collection('lessons').doc(String(Date.now())).set({title:ti,url,teacherId:S.user.id,groupId:$('#lg').value||'',grade:$('#lgr').value,maxViews:Math.max(0,parseInt($('#lmv').value)||0),allowed:[...al],createdAt:FV.serverTimestamp()});b.closest('.mod').remove();rerender()}
   catch(err){console.error(err);msg.textContent=t('errG')+' '+(err.code||err.message);b.disabled=false}
 }
 async function delItem(k,id){if(!confirm(t('confirmDel')))return;try{await fsdb.collection(k).doc(String(id)).delete()}catch(err){console.error(err);alert(t('errG')+' '+(err.code||err.message))}}
@@ -1030,6 +1060,8 @@ function exportPoll(pid){const p=POLLS.find(x=>x.id===pid);if(!p)return;
   const head=[t('colName'),t('colPhone'),...qs.map((q,i)=>t('pollQShort')+(qs.length>1?i+1:'')),t('pollWhen')];
   dlCsv('poll-'+new Date().toISOString().slice(0,10)+'.csv',[head,...vs.map(v=>{const w=pWho(v);return [w.name,w.ph,...qs.map((q,i)=>(q.opts||[])[+((v.ans||[])[i])]||''),v.at&&v.at.toDate?v.at.toDate().toLocaleString():'']})])}
 
+Object.assign(T.ar,{orderL:'الترتيب (الأصغر يظهر الأول)',editG:'تعديل المجموعة',syncGT:'مزامنة أعضاء المجموعة مع دروسها',syncOk:'تمت المزامنة: {n} درس ✓',syncNone:'مفيش أعضاء في المجموعة أو مفيش دروس فيها.'});
+Object.assign(T.en,{orderL:'Order (lower shows first)',editG:'Edit group',syncGT:'Sync group members into its lessons',syncOk:'Synced {n} lessons ✓',syncNone:'No members or no lessons in this group.'});
 theme();R();applyBrand();
 auth.onAuthStateChanged(user=>{if(user){if(!S.user&&!SIGNING)afterLogin(user)}else if(S.user){stop();S.user=null;S.view='intro';R()}});
 </script></body></html>
