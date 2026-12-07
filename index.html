@@ -1131,11 +1131,15 @@ function schedPage(){
   const mine=[...(D.sched||[])];
   let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedHintT')}</p><button class="btn" onclick="schedForm()">${t('schedAdd')}</button>`;
   if(!mine.length)return h+`<p>${t('schedNone')}</p>`;
-  for(const g of GRPS){const arr=mine.filter(x=>+x.group===g);if(!arr.length)continue;
+  const dsd=schedDays();
+  h+=`<div class="row"><b>${t('schedDaysL')}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${SCHED_DAYS.map(d=>`<button class="btn s ${dsd.includes(d)?'p':'g'}" style="margin:0" onclick="toggleSchedDay(${d})">${dayName(d)}</button>`).join('')}</div></div>`;
+  if(!dsd.length)return h+`<p class="sm">${t('schedPickDay')}</p>`;
+  const mineF=mine.filter(x=>dsd.includes(+x.day));
+  for(const g of GRPS){const arr=mineF.filter(x=>+x.group===g);if(!arr.length)continue;
     h+=`<div class="grp"><h3>📅 ${t('grpL')} ${g} (${arr.length})</h3></div>`;
     [0,...secList()].forEach(s=>{const a=arr.filter(x=>(+x.section||0)===s);if(!a.length)return;
       h+=`<div class="sm" style="margin:10px 0 0;font-weight:bold">${s?t('secL')+' '+s:t('schedAllSec')}</div>`+a.sort(schedSort).map(x=>schedCard(x,true)).join('')})}
-  const rest=mine.filter(x=>!GRPS.includes(+x.group));
+  const rest=mineF.filter(x=>!GRPS.includes(+x.group));
   if(rest.length)h+=rest.sort(schedSort).map(x=>schedCard(x,true)).join('');
   return h}
 
