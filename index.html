@@ -1073,12 +1073,12 @@ Object.assign(T.en,{sched:'My timetable',schedSub:'Pick your group and section t
 
 const DAYN={ar:['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],en:['Sat','Sun','Mon','Tue','Wed','Thu','Fri']};
 const dayName=d=>{const a=DAYN[S.lang]||DAYN.ar;return a[+d]||''};
-const grpNum=v=>{const n=parseInt(v,10)||0;return n>=1&&n<=4?n:0};
-const secNum=v=>{const n=parseInt(v,10)||0;return n>=1&&n<=36?n:0};
+const grpNum=v=>{const n=parseInt(v,10)||0;return n>=1&&n<=7?n:0};
+const secNum=v=>{const n=parseInt(v,10)||0;return n>=1&&n<=52?n:0};
 const myGrp=()=>grpNum(S.user&&S.user.grp);
 const mySec=()=>secNum(S.user&&S.user.sec);
 const schedSort=(a,b)=>(+a.day||0)-(+b.day||0)||String(a.time||'').localeCompare(String(b.time||''));
-const secList=()=>Array.from({length:36},(_,i)=>i+1);
+const GRPS=[1,2,3,4,5,6,7];const secList=()=>Array.from({length:52},(_,i)=>i+1);
 let schedKey='';
 
 function watchSched(){if(!S.user)return;const k=(isT()?'t':'s')+'|'+S.user.id+'|'+(isAdmin()?1:0);if(k===schedKey)return;
@@ -1093,7 +1093,7 @@ async function setGender(uid,g){if(g&&g!=='m'&&g!=='f')return;const u=(isAdmin()
   catch(e){console.error(e);alert(t('errG')+' '+(e.code||''));drawStudents()}}
 
 /* ---- المجموعة/السكشن بتاعة الطالب (المدرس/الأدمن) ---- */
-function grpSel(u){const cur=grpNum(u.grp);return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setStuSched('${esc(u.id)}','grp',this.value)"><option value="" disabled ${cur?'':'selected'}>—</option>${[1,2,3,4].map(i=>`<option value="${i}" ${cur===i?'selected':''}>${i}</option>`).join('')}</select>`}
+function grpSel(u){const cur=grpNum(u.grp);return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setStuSched('${esc(u.id)}','grp',this.value)"><option value="" disabled ${cur?'':'selected'}>—</option>${GRPS.map(i=>`<option value="${i}" ${cur===i?'selected':''}>${i}</option>`).join('')}</select>`}
 function secSel(u){const cur=secNum(u.sec);return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setStuSched('${esc(u.id)}','sec',this.value)"><option value="" disabled ${cur?'':'selected'}>—</option>${secList().map(i=>`<option value="${i}" ${cur===i?'selected':''}>${i}</option>`).join('')}</select>`}
 async function setStuSched(uid,k,v){const n=k==='grp'?grpNum(v):secNum(v);if(!n)return;const u=(isAdmin()?D.all:D.students).find(x=>x.id===uid);if(!u)return;
   try{await fsdb.collection('users').doc(uid).update({[k]:n});u[k]=n;drawStudents()}
@@ -1114,7 +1114,7 @@ function schedPage(){
   if(!isT()){
     const g=myGrp(),s=mySec();
     let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedSub')}</p>
-    <div class="row"><b>${t('grpL')}</b><select style="width:auto;margin:0" onchange="setMySched('grp',this.value)"><option value="" disabled ${g?'':'selected'}>${t('pickGrp')}</option>${[1,2,3,4].map(i=>`<option value="${i}" ${g===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select></div>
+    <div class="row"><b>${t('grpL')}</b><select style="width:auto;margin:0" onchange="setMySched('grp',this.value)"><option value="" disabled ${g?'':'selected'}>${t('pickGrp')}</option>${GRPS.map(i=>`<option value="${i}" ${g===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select></div>
     <div class="row"><b>${t('secL')}</b><select style="width:auto;margin:0" onchange="setMySched('sec',this.value)"><option value="" disabled ${s?'':'selected'}>${t('pickSec')}</option>${secList().map(i=>`<option value="${i}" ${s===i?'selected':''}>${t('secL')} ${i}</option>`).join('')}</select></div>`;
     if(!g||!s)return h+`<p class="sm">${t('schedNeed')}</p>`;
     const rows=[...(D.sched||[])].filter(x=>+x.group===g&&(!+x.section||+x.section===s)).sort(schedSort);
@@ -1123,11 +1123,11 @@ function schedPage(){
   const mine=[...(D.sched||[])];
   let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedHintT')}</p><button class="btn" onclick="schedForm()">${t('schedAdd')}</button>`;
   if(!mine.length)return h+`<p>${t('schedNone')}</p>`;
-  for(let g=1;g<=4;g++){const arr=mine.filter(x=>+x.group===g);if(!arr.length)continue;
+  for(const g of GRPS){const arr=mine.filter(x=>+x.group===g);if(!arr.length)continue;
     h+=`<div class="grp"><h3>📅 ${t('grpL')} ${g} (${arr.length})</h3></div>`;
     [0,...secList()].forEach(s=>{const a=arr.filter(x=>(+x.section||0)===s);if(!a.length)return;
       h+=`<div class="sm" style="margin:10px 0 0;font-weight:bold">${s?t('secL')+' '+s:t('schedAllSec')}</div>`+a.sort(schedSort).map(x=>schedCard(x,true)).join('')})}
-  const rest=mine.filter(x=>![1,2,3,4].includes(+x.group));
+  const rest=mine.filter(x=>!GRPS.includes(+x.group));
   if(rest.length)h+=rest.sort(schedSort).map(x=>schedCard(x,true)).join('');
   return h}
 
@@ -1135,7 +1135,7 @@ function schedPage(){
 function schedForm(id){const x=id?(D.sched||[]).find(z=>z.id===id):null;
   modal(`<h3>${id?'✏️ '+t('schedEdit'):t('schedAdd')}</h3>
   <label class="sm">${t('schedTitle')}</label><input id="scT" maxlength="120" value="${esc((x&&x.title)||'')}">
-  <label class="sm">${t('grpL')}</label><select id="scG">${[1,2,3,4].map(i=>`<option value="${i}" ${x&&+x.group===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select>
+  <label class="sm">${t('grpL')}</label><select id="scG">${GRPS.map(i=>`<option value="${i}" ${x&&+x.group===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select>
   <label class="sm">${t('secL')}</label><select id="scS"><option value="0" ${!x||!+x.section?'selected':''}>${t('schedAllSec')}</option>${secList().map(i=>`<option value="${i}" ${x&&+x.section===i?'selected':''}>${t('secL')} ${i}</option>`).join('')}</select>
   <label class="sm">${t('schedDay')}</label><select id="scD">${[0,1,2,3,4,5,6].map(i=>`<option value="${i}" ${x&&+x.day===i?'selected':''}>${dayName(i)}</option>`).join('')}</select>
   <label class="sm">${t('schedTime')}</label><input id="scH" type="time" dir="ltr" value="${esc((x&&x.time)||'')}">
