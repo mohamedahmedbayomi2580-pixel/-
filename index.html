@@ -1070,6 +1070,8 @@ Object.assign(T.en,{orderL:'Order (lower shows first)',editG:'Edit group',syncGT
 /* ================= v10: خانة النوع + تاب «اعرف جدولك» ================= */
 Object.assign(T.ar,{sched:'اعرف جدولك',schedSub:'اختار مجموعتك وسكشنك، وهتشوف المحاضرات اللي عليك.',grpL:'المجموعة',secL:'السكشن',pickGrp:'اختار المجموعة',pickSec:'اختار السكشن',schedNeed:'اختار المجموعة والسكشن الأول عشان يظهرلك جدولك.',schedMy:'جدولك',schedEmpty:'مفيش محاضرات متسجلة للمجموعة والسكشن دول لسه. كلّم مدرسك.',schedNone:'مفيش محاضرات في الجدول لسه.',schedAdd:'＋ إضافة محاضرة',schedEdit:'تعديل المحاضرة',schedTitle:'اسم المحاضرة',schedDay:'اليوم',schedTime:'الميعاد',schedPlace:'المكان',schedNote:'ملاحظة (اختياري)',schedAllSec:'كل السكاشن',schedHintT:'حط الجدول لكل مجموعة وسكشن. لو سيبت السكشن «كل السكاشن» المحاضرة تظهر لكل سكاشن المجموعة.',schedCount:'محاضرة',genderL:'النوع',genderM:'ذكر',genderF:'أنثى',genderNone:'غير محدد',genderFilter:'النوع: الكل',schedBad:'اكتب اسم المحاضرة والميعاد.'});
 Object.assign(T.en,{sched:'My timetable',schedSub:'Pick your group and section to see your lectures.',grpL:'Group',secL:'Section',pickGrp:'Pick group',pickSec:'Pick section',schedNeed:'Pick your group and section first to see your timetable.',schedMy:'Your timetable',schedEmpty:'No lectures for this group and section yet. Ask your teacher.',schedNone:'No lectures in the timetable yet.',schedAdd:'＋ Add lecture',schedEdit:'Edit lecture',schedTitle:'Lecture title',schedDay:'Day',schedTime:'Time',schedPlace:'Place',schedNote:'Note (optional)',schedAllSec:'All sections',schedHintT:'Set the timetable per group and section. If you leave the section as "All sections", it shows for every section in that group.',schedCount:'lecture(s)',genderL:'Gender',genderM:'Male',genderF:'Female',genderNone:'Not set',genderFilter:'Gender: all',schedBad:'Enter the lecture title and time.'});
+Object.assign(T.ar,{schedDaysL:'الأيام',schedPickDay:'اختار يوم واحد على الأقل من الأيام فوق عشان يظهرلك جدولك.'});
+Object.assign(T.en,{schedDaysL:'Days',schedPickDay:'Pick at least one day above to see your timetable.'});
 
 const DAYN={ar:['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],en:['Sat','Sun','Mon','Tue','Wed','Thu','Fri']};
 const dayName=d=>{const a=DAYN[S.lang]||DAYN.ar;return a[+d]||''};
@@ -1079,6 +1081,10 @@ const myGrp=()=>grpNum(S.user&&S.user.grp);
 const mySec=()=>secNum(S.user&&S.user.sec);
 const schedSort=(a,b)=>(+a.day||0)-(+b.day||0)||String(a.time||'').localeCompare(String(b.time||''));
 const GRPS=[1,2,3,4,5,6,7];const secList=()=>Array.from({length:52},(_,i)=>i+1);
+const SCHED_DAYS=[0,1,2,3];
+const schedDaysKey=()=>'schedDays:'+(S.user?S.user.id:'');
+function schedDays(){const a=LS.g(schedDaysKey(),SCHED_DAYS);return Array.isArray(a)?a.map(Number).filter(d=>SCHED_DAYS.includes(d)).sort((x,y)=>x-y):[...SCHED_DAYS]}
+function toggleSchedDay(d){d=+d;if(!SCHED_DAYS.includes(d))return;const cur=schedDays();const nxt=cur.includes(d)?cur.filter(x=>x!==d):[...cur,d].sort((x,y)=>x-y);LS.s(schedDaysKey(),nxt);R()}
 let schedKey='';
 
 function watchSched(){if(!S.user)return;const k=(isT()?'t':'s')+'|'+S.user.id+'|'+(isAdmin()?1:0);if(k===schedKey)return;
@@ -1112,12 +1118,14 @@ function schedCard(x,edit){const g=+x.group||0,s=+x.section||0;
 /* ---- الصفحة ---- */
 function schedPage(){
   if(!isT()){
-    const g=myGrp(),s=mySec();
+    const g=myGrp(),s=mySec(),ds=schedDays();
     let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedSub')}</p>
     <div class="row"><b>${t('grpL')}</b><select style="width:auto;margin:0" onchange="setMySched('grp',this.value)"><option value="" disabled ${g?'':'selected'}>${t('pickGrp')}</option>${GRPS.map(i=>`<option value="${i}" ${g===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select></div>
-    <div class="row"><b>${t('secL')}</b><select style="width:auto;margin:0" onchange="setMySched('sec',this.value)"><option value="" disabled ${s?'':'selected'}>${t('pickSec')}</option>${secList().map(i=>`<option value="${i}" ${s===i?'selected':''}>${t('secL')} ${i}</option>`).join('')}</select></div>`;
+    <div class="row"><b>${t('secL')}</b><select style="width:auto;margin:0" onchange="setMySched('sec',this.value)"><option value="" disabled ${s?'':'selected'}>${t('pickSec')}</option>${secList().map(i=>`<option value="${i}" ${s===i?'selected':''}>${t('secL')} ${i}</option>`).join('')}</select></div>
+    <div class="row"><b>${t('schedDaysL')}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${SCHED_DAYS.map(d=>`<button class="btn s ${ds.includes(d)?'p':'g'}" style="margin:0" onclick="toggleSchedDay(${d})">${dayName(d)}</button>`).join('')}</div></div>`;
     if(!g||!s)return h+`<p class="sm">${t('schedNeed')}</p>`;
-    const rows=[...(D.sched||[])].filter(x=>+x.group===g&&(!+x.section||+x.section===s)).sort(schedSort);
+    if(!ds.length)return h+`<p class="sm">${t('schedPickDay')}</p>`;
+    const rows=[...(D.sched||[])].filter(x=>+x.group===g&&(!+x.section||+x.section===s)&&ds.includes(+x.day)).sort(schedSort);
     h+=`<h3>📅 ${t('schedMy')} — ${t('grpL')} ${g} · ${t('secL')} ${s} (${rows.length} ${t('schedCount')})</h3>`;
     return h+(rows.map(x=>schedCard(x,false)).join('')||`<p class="sm">${t('schedEmpty')}</p>`)}
   const mine=[...(D.sched||[])];
