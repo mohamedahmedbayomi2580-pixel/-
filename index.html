@@ -1081,7 +1081,7 @@ const myGrp=()=>grpNum(S.user&&S.user.grp);
 const mySec=()=>secNum(S.user&&S.user.sec);
 const schedSort=(a,b)=>(+a.day||0)-(+b.day||0)||String(a.time||'').localeCompare(String(b.time||''));
 const GRPS=[1,2,3,4,5,6,7];const secList=()=>Array.from({length:52},(_,i)=>i+1);
-const SCHED_DAYS=[0,1,2,3];
+const SCHED_DAYS=[0,1,2,3,4,5];
 const schedDaysKey=()=>'schedDays:'+(S.user?S.user.id:'');
 function schedDays(){const a=LS.g(schedDaysKey(),SCHED_DAYS);return Array.isArray(a)?a.map(Number).filter(d=>SCHED_DAYS.includes(d)).sort((x,y)=>x-y):[...SCHED_DAYS]}
 function toggleSchedDay(d){d=+d;if(!SCHED_DAYS.includes(d))return;const cur=schedDays();const nxt=cur.includes(d)?cur.filter(x=>x!==d):[...cur,d].sort((x,y)=>x-y);LS.s(schedDaysKey(),nxt);R()}
