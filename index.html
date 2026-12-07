@@ -415,7 +415,7 @@ if(S.q&&$('#res'))doSearch()}
 
 const teacherCards=()=>D.teachers.filter(x=>x.id!==S.user.id).map(x=>{const j=(S.user.teachers||[]).includes(x.id),p=D.myReqs.some(r=>r.teacherId===x.id);return `<div class="row"><div class="who">${av(x)}<b>${esc(x.name)}</b></div><div>${j?`<span class="badge g">${t('joined')}</span>`:p?`<span class="sm">${t('pending')}</span> <button class="btn g s" onclick="cancelReq('${esc(x.id)}')">✖</button>`:`<button class="btn p" onclick="askGrade('${esc(x.id)}')">${t('joinReq')}</button>`}</div></div>`}).join('')||`<p>${t('noT')}</p>`;
 function app(){const v=S.view,ls=[...D.lessons].sort(byNew),T_=isT();
-const items=T_?[['home','🏠'],['lessons','📖'],['exams','📄'],['students','👥'],['reports','📊'],['polls','🗳️'],...(isAdmin()?[['teachers','🧑‍🏫']]:[]),['set','⚙️']]:[['home','🏠'],['teachers','🧑‍🏫'],['lessons','📖'],['exams','📄'],['perf','📈'],['polls','🗳️'],['set','⚙️']];
+const items=T_?[['home','🏠'],['lessons','📖'],['exams','📄'],['students','👥'],['reports','📊'],['sched','📅'],...(isAdmin()?[['teachers','🧑‍🏫']]:[]),['set','⚙️']]:[['home','🏠'],['teachers','🧑‍🏫'],['lessons','📖'],['exams','📄'],['perf','📈'],['sched','📅'],['polls','🗳️'],['set','⚙️']];
 const watch=l=>lessonOut(l)?`<button class="btn g" disabled>🚫 ${t('watched')} ${vc(l.id)}/${+l.maxViews}</button>`:`<button class="btn p" onclick="view('${esc(l.id)}')">${watched(l.id)?'↻':'▶'} ${t('watch')}</button>`;
 let h=`<div class="top"><button class="ham" onclick="S.menu=true;R()"><i></i><i></i><i></i></button><span class="brandN" style="font-weight:900;color:var(--red)">${brand()}</span><div class="tright"><button class="avbtn" onclick="myPhoto()" title="${t('profileT')}">${avSm(myCard())}</button><button class="bell" onclick="toggleBell()">🔔${T_?`<b>${ls.length}</b>`:((D.msgs||[]).some(m=>!m.read)?`<b>${(D.msgs||[]).filter(m=>!m.read).length}</b>`:'')}</button><div class="tsw"><div class="sbar">🔍<input id="q" value="${esc(S.q)}" placeholder="${t('search')}" oninput="S.q=this.value;doSearch()"></div><div id="res" class="sres"></div></div></div></div>`;
 if(S.bell)h+=`<div class="drop">${T_?'':(D.msgs||[]).map(noteH).join('')}${ls.slice(0,4).map(l=>`<div class="sm" style="padding:6px 0">${esc(l.title)}</div>`).join('')||((!T_&&(D.msgs||[]).length)?'':`<div class="sm">${t('none')}</div>`)}</div>`;
@@ -460,9 +460,10 @@ if(v==='perf'){const subs=[...D.subs].sort((a,b)=>tsec(b.at)-tsec(a.at));h+=`<h2
 if(v==='set')h+=`<h2>${t('set')}</h2><div class="row"><b>${t('lang')}</b><select style="width:auto" onchange="S.lang=this.value;LS.s('lang',S.lang);R()"><option value="ar" ${S.lang==='ar'?'selected':''}>العربية</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div><div class="row"><b>${t('theme')}</b><div><button class="btn g" onclick="S.theme='light';LS.s('theme','light');R()">☀️ ${t('light')}</button> <button class="btn g" onclick="S.theme='dark';LS.s('theme','dark');R()">🌙 ${t('dark')}</button></div></div>${T_?`<div class="row"><b>${t('myProfile')}</b><button class="btn p" onclick="teacherForm('${esc(S.user.id)}')">✏️</button></div>`:''}${isAdmin()?`<h3>🏷️ ${t('brandT')}</h3><input id="bn" maxlength="40" value="${esc(S.brand||t('brand'))}"><div class="err" id="bnerr"></div><button class="btn p" onclick="saveBrand(this)">${t('save')}</button>`:''}<h3>🔒 ${t('cp')}</h3><input id="oldpw" type="password" autocomplete="current-password" placeholder="${t('cpOld')}"><input id="newpw" type="password" autocomplete="new-password" placeholder="${t('cpNew')}"><input id="confpw" type="password" autocomplete="new-password" placeholder="${t('cpConf')}"><div class="err" id="pwerr"></div><button class="btn p" onclick="changePassword()">${t('cpSave')}</button>`;
 
 if(v==='students'){const adm=isAdmin(),src=adm?D.all:D.students;
-  h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}<button class="btn s" onclick="noticeModal()">📣 ${t('addNotice')}</button> <button class="btn p s" onclick="pollForm()">🗳️ ${t('pollNew')}</button></h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div><div id="st">${stList(S.sq)}</div>`}
+  h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}<button class="btn s" onclick="noticeModal()">📣 ${t('addNotice')}</button> <button class="btn p s" onclick="pollForm()">🗳️ ${t('pollNew')}</button></h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select style="width:auto" onchange="S.fg=this.value;drawStudents()"><option value="">${t('genderFilter')}</option><option value="m" ${S.fg==='m'?'selected':''}>${t('genderM')}</option><option value="f" ${S.fg==='f'?'selected':''}>${t('genderF')}</option><option value="n" ${S.fg==='n'?'selected':''}>${t('genderNone')}</option></select></div><div id="st">${stList(S.sq)}</div>`}
 if(v==='polls')h+=pollsPage();
 if(v==='reports')h+=reportsPage();
+if(v==='sched')h+=schedPage();
 return h+'</div>'}
 
 /* ---------- students (teacher) ---------- */
@@ -481,14 +482,15 @@ function perfProgress(){
  ${iL?`<h4>📖 ${t('pLessons')} — ${wl.length}/${ls.length} (${pc(wl.length,ls.length)}%)</h4>${bar(wl.length,ls.length)}${[...ls].sort(byNew).map(l=>li(vc(l.id)>0,l.title,(+l.maxViews?` <span class="sm">👁 ${vc(l.id)}/${l.maxViews}</span>`:''))).join('')||`<p class="sm">—</p>`}`:''}
  ${iE?`<h4>📄 ${t('pExams')} — ${de.length}/${ex.length} (${pc(de.length,ex.length)}%)</h4>${bar(de.length,ex.length)}${[...ex].sort(byNew).map(e=>li(D.subs.some(s=>s.examId===e.id),e.title)).join('')||`<p class="sm">—</p>`}`:''}`}
 function stList(q){const src=isAdmin()?D.all:D.students;
-const f=src.filter(u=>[u.fn,u.sn,u.fam,u.gm,u.ph].join(' ').toLowerCase().includes((q||'').toLowerCase())&&(!S.ft||(u.teachers||[]).includes(S.ft)));
+const gf=S.fg||'';
+const f=src.filter(u=>[u.fn,u.sn,u.fam,u.gm,u.ph].join(' ').toLowerCase().includes((q||'').toLowerCase())&&(!S.ft||(u.teachers||[]).includes(S.ft))&&(!gf||(gf==='n'?!u.gender:u.gender===gf)));
 S.sel=S.sel||{};const vis=f.map(u=>u.id);S.vis=vis;const nsel=vis.filter(i=>S.sel[i]).length;
 const tb=f.length?`<div class="row"><label class="who" style="cursor:pointer"><input type="checkbox" style="width:auto;margin:0" ${nsel===vis.length?'checked':''} onchange="selAll(this.checked)"><b>${t('selAll')} (${nsel}/${vis.length})</b></label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn p s" ${nsel?'':'disabled'} onclick="msgStudents(selIds())">💌 ${t('msgSel')}</button><button class="btn s" ${nsel?'':'disabled'} onclick="delStudents(selIds())">🗑 ${t('delSel')}</button><button class="btn s" style="background:#444" onclick="delAll()">⚠️ ${t('delAll')}</button></div></div>`:'';
 const rowH=u=>{const b=u.ban&&u.ban>Date.now();
 const gn=D.groups.filter(g=>(g.allowed||[]).includes(u.id)).map(g=>'📁 '+esc(g.name));
 const ln=D.lessons.filter(l=>(l.allowed||[]).includes(u.id)).map(l=>esc(l.title));
 const tn=(u.teachers||[]).map(id=>{const x=D.teachers.find(z=>z.id===id);return x?esc(x.name):''}).filter(Boolean).join('، ');
-return `<div class="row" style="align-items:flex-start"><div class="who" style="flex:1;min-width:230px;align-items:flex-start"><input type="checkbox" style="width:auto;margin:18px 0 0" ${S.sel[u.id]?'checked':''} onchange="selS('${esc(u.id)}',this.checked)">${av({photo:u.photo,name:u.fn})}<div><b>${esc(u.fn)} ${esc(u.sn)} ${esc(u.fam)}</b><div class="sm" style="line-height:1.9">✉️ ${esc(u.gm||u.email)}<br>📱 ${esc(u.ph)} · 👨 ${esc(u.fp)}<br>${t('joinedAt')}: ${esc(tstr(u.createdAt))}<br>🎓 ${gradeSel(u)}${tn?`<br>🧑‍🏫 ${tn}`:''}<br>${t('allowedN')}: ${[...gn,...ln].join('، ')||'—'}${b?`<br><span style="color:var(--red)">${t('banned')} ${new Date(u.ban).toLocaleString()}</span>`:''}</div></div></div><div style="display:grid;gap:6px"><button class="btn p s" onclick="allow('${esc(u.id)}')">＋ ${t('lessons')}</button><button class="btn s" onclick="ban('${esc(u.id)}')">${b?t('unban'):'⛔ '+t('ban')}</button><button class="btn g s" onclick="resetPw('${esc(u.id)}')">🔑 ${t('resetPw')}</button><button class="btn p s" onclick="msgStudents(['${esc(u.id)}'])">💌 ${t('msg')}</button><button class="btn s" onclick="delStudents(['${esc(u.id)}'])">🗑 ${t('del')}</button></div></div>`};
+return `<div class="row" style="align-items:flex-start"><div class="who" style="flex:1;min-width:230px;align-items:flex-start"><input type="checkbox" style="width:auto;margin:18px 0 0" ${S.sel[u.id]?'checked':''} onchange="selS('${esc(u.id)}',this.checked)">${av({photo:u.photo,name:u.fn})}<div><b>${esc(u.fn)} ${esc(u.sn)} ${esc(u.fam)}</b><div class="sm" style="line-height:1.9">✉️ ${esc(u.gm||u.email)}<br>📱 ${esc(u.ph)} · 👨 ${esc(u.fp)}<br>${t('joinedAt')}: ${esc(tstr(u.createdAt))}<br>🎓 ${gradeSel(u)}${tn?`<br>🧑‍🏫 ${tn}`:''}<br>👤 ${t('genderL')}: ${genderSel(u)}<br>📅 ${t('grpL')}: ${grpSel(u)} · ${t('secL')}: ${secSel(u)}<br>${t('allowedN')}: ${[...gn,...ln].join('، ')||'—'}${b?`<br><span style="color:var(--red)">${t('banned')} ${new Date(u.ban).toLocaleString()}</span>`:''}</div></div></div><div style="display:grid;gap:6px"><button class="btn p s" onclick="allow('${esc(u.id)}')">＋ ${t('lessons')}</button><button class="btn s" onclick="ban('${esc(u.id)}')">${b?t('unban'):'⛔ '+t('ban')}</button><button class="btn g s" onclick="resetPw('${esc(u.id)}')">🔑 ${t('resetPw')}</button><button class="btn p s" onclick="msgStudents(['${esc(u.id)}'])">💌 ${t('msg')}</button><button class="btn s" onclick="delStudents(['${esc(u.id)}'])">🗑 ${t('del')}</button></div></div>`};
 const gOf=u=>(u.grades||{})[gradeKey()]||'';
 return tb+['1','2','3',''].map(g=>{const a=f.filter(u=>gOf(u)===g);return a.length?`<div class="grp"><h3>🎓 ${gname(g)} (${a.length})</h3></div>`+a.map(rowH).join(''):''}).join('')||`<p>${t('nf')}</p>`}
 function drawStudents(){const c=$('#st');if(c)c.innerHTML=stList(S.sq)}
@@ -601,7 +603,7 @@ async function doSignup(){
 }
 async function resetOld(em){const e=$('#e');try{await auth.sendPasswordResetEmail(em);e.className='ok';e.textContent=S.lang==='ar'?'تم إرسال الرابط لإيميلك. غيّر كلمة السر ثم ارجع اضغط «إنشاء جديد» بنفس الإيميل وكلمة السر الجديدة.':'Link sent. Reset your password, then sign up again with the same email and the new password.'}catch(err){console.error(err);e.textContent=authMessage(err)}}
 function stop(){[...unsubs,...examUnsubs,...gUnsubs].forEach(f=>{try{f()}catch(e){}});unsubs=[];examUnsubs=[];gUnsubs=[];examKey='';gKey='';
-  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls()}
+  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls();schedKey='';D.sched=[]}
 async function afterLogin(user){
   stop();
   let isAdm=false;
@@ -627,6 +629,7 @@ function startTeacher(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('submissions').where('teacherId','==',me),s=>{D.subs=s.docs.map(mk);rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);const m_=D.teachers.find(x=>x.id===S.user.id);if(m_&&m_.off&&!isAdmin()){alert(t('tOffMsg'));logout();return}rerender()});
   on(q('lessonViews'),s=>{D.views=s.docs.map(mk);rerender()});
+  watchSched();
   watchPolls();watchVotes();
 }
 function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
@@ -638,6 +641,7 @@ function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('messages').where('studentId','==',me),s=>{D.msgs=s.docs.map(mk).sort((a,b)=>tsec(b.createdAt)-tsec(a.createdAt));rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);rerender()});
   on(c('lessonViews').where('studentId','==',me),s=>{D.views=s.docs.map(mk);rerender()});
+  watchSched();
   watchPolls();watchVotes();
 }
 function watchGroups(){mergeL()}
@@ -1062,6 +1066,93 @@ function exportPoll(pid){const p=POLLS.find(x=>x.id===pid);if(!p)return;
 
 Object.assign(T.ar,{orderL:'الترتيب (الأصغر يظهر الأول)',editG:'تعديل المجموعة',syncGT:'مزامنة أعضاء المجموعة مع دروسها',syncOk:'تمت المزامنة: {n} درس ✓',syncNone:'مفيش أعضاء في المجموعة أو مفيش دروس فيها.'});
 Object.assign(T.en,{orderL:'Order (lower shows first)',editG:'Edit group',syncGT:'Sync group members into its lessons',syncOk:'Synced {n} lessons ✓',syncNone:'No members or no lessons in this group.'});
+
+/* ================= v10: خانة النوع + تاب «اعرف جدولك» ================= */
+Object.assign(T.ar,{sched:'اعرف جدولك',schedSub:'اختار مجموعتك وسكشنك، وهتشوف المحاضرات اللي عليك.',grpL:'المجموعة',secL:'السكشن',pickGrp:'اختار المجموعة',pickSec:'اختار السكشن',schedNeed:'اختار المجموعة والسكشن الأول عشان يظهرلك جدولك.',schedMy:'جدولك',schedEmpty:'مفيش محاضرات متسجلة للمجموعة والسكشن دول لسه. كلّم مدرسك.',schedNone:'مفيش محاضرات في الجدول لسه.',schedAdd:'＋ إضافة محاضرة',schedEdit:'تعديل المحاضرة',schedTitle:'اسم المحاضرة',schedDay:'اليوم',schedTime:'الميعاد',schedPlace:'المكان',schedNote:'ملاحظة (اختياري)',schedAllSec:'كل السكاشن',schedHintT:'حط الجدول لكل مجموعة وسكشن. لو سيبت السكشن «كل السكاشن» المحاضرة تظهر لكل سكاشن المجموعة.',schedCount:'محاضرة',genderL:'النوع',genderM:'ذكر',genderF:'أنثى',genderNone:'غير محدد',genderFilter:'النوع: الكل',schedBad:'اكتب اسم المحاضرة والميعاد.'});
+Object.assign(T.en,{sched:'My timetable',schedSub:'Pick your group and section to see your lectures.',grpL:'Group',secL:'Section',pickGrp:'Pick group',pickSec:'Pick section',schedNeed:'Pick your group and section first to see your timetable.',schedMy:'Your timetable',schedEmpty:'No lectures for this group and section yet. Ask your teacher.',schedNone:'No lectures in the timetable yet.',schedAdd:'＋ Add lecture',schedEdit:'Edit lecture',schedTitle:'Lecture title',schedDay:'Day',schedTime:'Time',schedPlace:'Place',schedNote:'Note (optional)',schedAllSec:'All sections',schedHintT:'Set the timetable per group and section. If you leave the section as "All sections", it shows for every section in that group.',schedCount:'lecture(s)',genderL:'Gender',genderM:'Male',genderF:'Female',genderNone:'Not set',genderFilter:'Gender: all',schedBad:'Enter the lecture title and time.'});
+
+const DAYN={ar:['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],en:['Sat','Sun','Mon','Tue','Wed','Thu','Fri']};
+const dayName=d=>{const a=DAYN[S.lang]||DAYN.ar;return a[+d]||''};
+const grpNum=v=>{const n=parseInt(v,10)||0;return n>=1&&n<=4?n:0};
+const secNum=v=>{const n=parseInt(v,10)||0;return n>=1&&n<=36?n:0};
+const myGrp=()=>grpNum(S.user&&S.user.grp);
+const mySec=()=>secNum(S.user&&S.user.sec);
+const schedSort=(a,b)=>(+a.day||0)-(+b.day||0)||String(a.time||'').localeCompare(String(b.time||''));
+const secList=()=>Array.from({length:36},(_,i)=>i+1);
+let schedKey='';
+
+function watchSched(){if(!S.user)return;const k=(isT()?'t':'s')+'|'+S.user.id+'|'+(isAdmin()?1:0);if(k===schedKey)return;
+  schedKey=k;D.sched=[];
+  const src=(isT()&&!isAdmin())?fsdb.collection('schedules').where('teacherId','==',S.user.id):fsdb.collection('schedules').limit(800);
+  on(src,s=>{D.sched=s.docs.map(mk);rerender()})}
+
+/* ---- النوع (المدرس/الأدمن بس) ---- */
+function genderSel(u){const cur=u.gender||'';return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setGender('${esc(u.id)}',this.value)"><option value="" ${cur?'':'selected'}>${t('genderNone')}</option><option value="m" ${cur==='m'?'selected':''}>${t('genderM')}</option><option value="f" ${cur==='f'?'selected':''}>${t('genderF')}</option></select>`}
+async function setGender(uid,g){if(g&&g!=='m'&&g!=='f')return;const u=(isAdmin()?D.all:D.students).find(x=>x.id===uid);if(!u)return;
+  try{await fsdb.collection('users').doc(uid).update({gender:g});u.gender=g;drawStudents()}
+  catch(e){console.error(e);alert(t('errG')+' '+(e.code||''));drawStudents()}}
+
+/* ---- المجموعة/السكشن بتاعة الطالب (المدرس/الأدمن) ---- */
+function grpSel(u){const cur=grpNum(u.grp);return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setStuSched('${esc(u.id)}','grp',this.value)"><option value="" disabled ${cur?'':'selected'}>—</option>${[1,2,3,4].map(i=>`<option value="${i}" ${cur===i?'selected':''}>${i}</option>`).join('')}</select>`}
+function secSel(u){const cur=secNum(u.sec);return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setStuSched('${esc(u.id)}','sec',this.value)"><option value="" disabled ${cur?'':'selected'}>—</option>${secList().map(i=>`<option value="${i}" ${cur===i?'selected':''}>${i}</option>`).join('')}</select>`}
+async function setStuSched(uid,k,v){const n=k==='grp'?grpNum(v):secNum(v);if(!n)return;const u=(isAdmin()?D.all:D.students).find(x=>x.id===uid);if(!u)return;
+  try{await fsdb.collection('users').doc(uid).update({[k]:n});u[k]=n;drawStudents()}
+  catch(e){console.error(e);alert(t('errG')+' '+(e.code||''));drawStudents()}}
+
+/* ---- الطالب يختار مجموعته وسكشنه ---- */
+async function setMySched(k,v){const n=k==='grp'?grpNum(v):secNum(v);if(!n)return;
+  try{await fsdb.collection('users').doc(S.user.id).update({[k]:n});S.user[k]=n;R()}
+  catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+
+/* ---- كارت محاضرة ---- */
+function schedCard(x,edit){const g=+x.group||0,s=+x.section||0;
+  const tn=isAdmin()&&x.teacherId&&x.teacherId!==S.user.id?(D.teachers.find(z=>z.id===x.teacherId)||{}).name:'';
+  return `<div class="row"><div><b>📅 ${esc(x.title||'')}</b><div class="sm">${dayName(x.day)} · <span dir="ltr">${esc(x.time||'')}</span>${x.place?` · 📍 ${esc(x.place)}`:''}${x.note?` · ${esc(x.note)}`:''}</div><div class="sm"><span class="badge">${t('grpL')} ${g}</span> <span class="badge">${s?t('secL')+' '+s:t('schedAllSec')}</span>${tn?` · ${esc(tn)}`:''}</div></div>${edit?`<div style="display:flex;gap:6px"><button class="btn g s" onclick="schedForm('${esc(x.id)}')">✏️</button><button class="btn s" onclick="delSched('${esc(x.id)}')">🗑</button></div>`:''}</div>`}
+
+/* ---- الصفحة ---- */
+function schedPage(){
+  if(!isT()){
+    const g=myGrp(),s=mySec();
+    let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedSub')}</p>
+    <div class="row"><b>${t('grpL')}</b><select style="width:auto;margin:0" onchange="setMySched('grp',this.value)"><option value="" disabled ${g?'':'selected'}>${t('pickGrp')}</option>${[1,2,3,4].map(i=>`<option value="${i}" ${g===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select></div>
+    <div class="row"><b>${t('secL')}</b><select style="width:auto;margin:0" onchange="setMySched('sec',this.value)"><option value="" disabled ${s?'':'selected'}>${t('pickSec')}</option>${secList().map(i=>`<option value="${i}" ${s===i?'selected':''}>${t('secL')} ${i}</option>`).join('')}</select></div>`;
+    if(!g||!s)return h+`<p class="sm">${t('schedNeed')}</p>`;
+    const rows=[...(D.sched||[])].filter(x=>+x.group===g&&(!+x.section||+x.section===s)).sort(schedSort);
+    h+=`<h3>📅 ${t('schedMy')} — ${t('grpL')} ${g} · ${t('secL')} ${s} (${rows.length} ${t('schedCount')})</h3>`;
+    return h+(rows.map(x=>schedCard(x,false)).join('')||`<p class="sm">${t('schedEmpty')}</p>`)}
+  const mine=[...(D.sched||[])];
+  let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedHintT')}</p><button class="btn" onclick="schedForm()">${t('schedAdd')}</button>`;
+  if(!mine.length)return h+`<p>${t('schedNone')}</p>`;
+  for(let g=1;g<=4;g++){const arr=mine.filter(x=>+x.group===g);if(!arr.length)continue;
+    h+=`<div class="grp"><h3>📅 ${t('grpL')} ${g} (${arr.length})</h3></div>`;
+    [0,...secList()].forEach(s=>{const a=arr.filter(x=>(+x.section||0)===s);if(!a.length)return;
+      h+=`<div class="sm" style="margin:10px 0 0;font-weight:bold">${s?t('secL')+' '+s:t('schedAllSec')}</div>`+a.sort(schedSort).map(x=>schedCard(x,true)).join('')})}
+  const rest=mine.filter(x=>![1,2,3,4].includes(+x.group));
+  if(rest.length)h+=rest.sort(schedSort).map(x=>schedCard(x,true)).join('');
+  return h}
+
+/* ---- إضافة/تعديل محاضرة ---- */
+function schedForm(id){const x=id?(D.sched||[]).find(z=>z.id===id):null;
+  modal(`<h3>${id?'✏️ '+t('schedEdit'):t('schedAdd')}</h3>
+  <label class="sm">${t('schedTitle')}</label><input id="scT" maxlength="120" value="${esc((x&&x.title)||'')}">
+  <label class="sm">${t('grpL')}</label><select id="scG">${[1,2,3,4].map(i=>`<option value="${i}" ${x&&+x.group===i?'selected':''}>${t('grpL')} ${i}</option>`).join('')}</select>
+  <label class="sm">${t('secL')}</label><select id="scS"><option value="0" ${!x||!+x.section?'selected':''}>${t('schedAllSec')}</option>${secList().map(i=>`<option value="${i}" ${x&&+x.section===i?'selected':''}>${t('secL')} ${i}</option>`).join('')}</select>
+  <label class="sm">${t('schedDay')}</label><select id="scD">${[0,1,2,3,4,5,6].map(i=>`<option value="${i}" ${x&&+x.day===i?'selected':''}>${dayName(i)}</option>`).join('')}</select>
+  <label class="sm">${t('schedTime')}</label><input id="scH" type="time" dir="ltr" value="${esc((x&&x.time)||'')}">
+  <label class="sm">${t('schedPlace')}</label><input id="scP" maxlength="80" value="${esc((x&&x.place)||'')}">
+  <label class="sm">${t('schedNote')}</label><input id="scN" maxlength="200" value="${esc((x&&x.note)||'')}">
+  <div class="err" id="scErr"></div><button class="btn" onclick="saveSched(this,'${esc(id||'')}')">${t('save')}</button>`)}
+async function saveSched(b,id){const er=$('#scErr'),ti=$('#scT').value.trim(),tm=$('#scH').value;
+  if(!ti||!/^\d{2}:\d{2}$/.test(tm)){er.textContent=t('schedBad');return}
+  const old=id?(D.sched||[]).find(z=>z.id===id):null;
+  const data={teacherId:(old&&old.teacherId)||S.user.id,group:parseInt($('#scG').value,10)||1,section:parseInt($('#scS').value,10)||0,day:parseInt($('#scD').value,10)||0,time:tm,title:ti.slice(0,120),place:$('#scP').value.trim().slice(0,80),note:$('#scN').value.trim().slice(0,200)};
+  b.disabled=true;
+  try{if(id)await fsdb.collection('schedules').doc(id).update(data);
+      else await fsdb.collection('schedules').doc(String(Date.now())).set({...data,createdAt:FV.serverTimestamp()});
+      b.closest('.mod').remove();rerender()}
+  catch(e){console.error(e);er.textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
+async function delSched(id){if(!confirm(t('confirmDel')))return;try{await fsdb.collection('schedules').doc(id).delete()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+
 theme();R();applyBrand();
 auth.onAuthStateChanged(user=>{if(user){if(!S.user&&!SIGNING)afterLogin(user)}else if(S.user){stop();S.user=null;S.view='intro';R()}});
 </script></body></html>
