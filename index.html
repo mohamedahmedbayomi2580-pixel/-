@@ -1016,12 +1016,12 @@ function pollCardS(p){const qs=p.qs||[],v=PVOTES.find(x=>x.pollId===p.id),tc=D.t
 async function castVote(pid,b,pfx){pfx=pfx||'po';const p=POLLS.find(x=>x.id===pid);if(!p)return;const qs=p.qs||[];
   const er=pfx==='pp'?document.querySelector('#pntc .perr'):$('#pe_'+pid);
   const ans=[];for(let i=0;i<qs.length;i++){const rs=[...document.querySelectorAll(`input[name="${pfx}_${pid}_${i}"]:checked`)].map(r=>+r.value);
-    if(!rs.length){if(er)er.textContent=t('pollPick');return}ans.push((qs[i]||{}).multi?rs:rs[0])}
+    if(!rs.length){if(er)er.textContent=t('pollPick');return}ans.push((qs[i]||{}).multi?{m:rs}:rs[0])}
   if(b)b.disabled=true;
   try{await fsdb.collection('pollVotes').doc(pid+'_'+S.user.id).set({pollId:pid,studentId:S.user.id,teacherId:p.teacherId,name:fullName(),ph:S.user.ph||'',ans,at:FV.serverTimestamp()});
     const pp=document.getElementById('pntc');if(pp)pp.remove();pollPopKey=''}
   catch(e){console.error(e);if(b)b.disabled=false;if(er)er.textContent=t('errG')+' '+(e.code||'')}}
-const ansSel=(v,i)=>{const a=(v.ans||[])[i];if(Array.isArray(a))return a.map(Number).filter(n=>Number.isFinite(n));if(a===undefined||a===null||a==='')return[];const n=+a;return Number.isFinite(n)?[n]:[]};
+const ansSel=(v,i)=>{const a=(v.ans||[])[i];const nn=x=>Array.isArray(x)?x.map(Number).filter(n=>Number.isFinite(n)):[];if(Array.isArray(a))return nn(a);if(a&&typeof a==='object')return nn(a.m);if(a===undefined||a===null||a==='')return[];const n=+a;return Number.isFinite(n)?[n]:[]};
 const ansTxt=(q,v,i)=>ansSel(v,i).map(j=>esc((q.opts||[])[j]||'')).filter(Boolean).join('، ')||'—';
 const ansIn=(v,i,j)=>ansSel(v,i).includes(+j);
 const pollOptRow=()=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><input class="popt" style="flex:1;min-width:0;margin:0" maxlength="120" placeholder="${t('pollOpt')}"><button type="button" class="btn g s" style="flex:none" onclick="this.parentNode.remove()">✖</button></div>`;
