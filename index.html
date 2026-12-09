@@ -320,6 +320,9 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),fsdb=firebase.firestore(),FV=firebase.firestore.FieldValue;
+/* اختياري (شيل علامة التعليق لو عايزه): كاش دائم في المتصفح — الزيارة التانية خلال 30 دقيقة بتقرا التغييرات بس
+// fsdb.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('persist',e&&e.code));
+*/
 let unsubs=[],examUnsubs=[],examKey='',SIGNING=false;
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
 
@@ -629,7 +632,6 @@ function startTeacher(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('submissions').where('teacherId','==',me),s=>{D.subs=s.docs.map(mk);rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);const m_=D.teachers.find(x=>x.id===S.user.id);if(m_&&m_.off&&!isAdmin()){alert(t('tOffMsg'));logout();return}rerender()});
   on(q('lessonViews'),s=>{D.views=s.docs.map(mk);rerender()});
-  watchSched();
   watchPolls();watchVotes();
 }
 function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
@@ -641,7 +643,6 @@ function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
   on(c('messages').where('studentId','==',me),s=>{D.msgs=s.docs.map(mk).sort((a,b)=>tsec(b.createdAt)-tsec(a.createdAt));rerender()});
   on(c('teachers'),s=>{D.teachers=s.docs.map(mk);rerender()});
   on(c('lessonViews').where('studentId','==',me),s=>{D.views=s.docs.map(mk);rerender()});
-  watchSched();
   watchPolls();watchVotes();
 }
 function watchGroups(){mergeL()}
@@ -792,9 +793,10 @@ async function setGrade(uid,g){if(!['1','2','3'].includes(g))return;const me=S.u
 const brand=()=>S.brand||t('brand');
 function applyBrand(){document.title=brand();document.querySelectorAll('.brandN').forEach(e=>e.textContent=brand())}
 async function saveBrand(b){const v=$('#bn').value.trim().slice(0,40),m=$('#bnerr');b.disabled=true;
-  try{await fsdb.collection('settings').doc('app').set({name:v});m.className='ok';m.textContent=t('brandSaved')}
+  try{await fsdb.collection('settings').doc('app').set({name:v},{merge:true});m.className='ok';m.textContent=t('brandSaved')}
   catch(e){console.error(e);m.className='err';m.textContent=t('errG')+' '+(e.code||'')}b.disabled=false}
-fsdb.collection('settings').doc('app').onSnapshot(sn=>{const n=sn.exists?(sn.data().name||''):'';S.brand=n;LS.s('brand',n);applyBrand()},e=>console.error('brand',e));
+fsdb.collection('settings').doc('app').onSnapshot(sn=>{const d=sn.exists?sn.data():{},n=d.name||'';S.brand=n;LS.s('brand',n);applyBrand();
+  const nv=+d.sv||0;if(S.svL&&nv!==S.sv)schedKey='';S.sv=nv;S.svL=true;if(S.user&&S.user.role==='s'&&S.view==='sched')rerender()},e=>console.error('brand',e));
 
 /* ---------- banner & page background (main teacher) ---------- */
 const bannerH=()=>{const b=S.banner||{},tx=b.text==null?t('dream'):b.text,col=b.color||'#fff',pen=isAdmin()?`<button class="pen bn" title="${t('bannerEdit')}" onclick="editBanner()">✏️</button>`:'';
@@ -1089,10 +1091,28 @@ function clearSchedDays(){LS.s(schedDaysKey(),[]);R()}
 function toggleSchedDay(d){d=+d;if(!SCHED_DAYS.includes(d))return;const cur=schedDays();const nxt=cur.includes(d)?cur.filter(x=>x!==d):[...cur,d].sort((x,y)=>x-y);LS.s(schedDaysKey(),nxt);R()}
 let schedKey='';
 
-function watchSched(){if(!S.user)return;const k=(isT()?'t':'s')+'|'+S.user.id+'|'+(isAdmin()?1:0);if(k===schedKey)return;
-  schedKey=k;D.sched=[];
-  const src=(isT()&&!isAdmin())?fsdb.collection('schedules').where('teacherId','==',S.user.id):fsdb.collection('schedules').limit(800);
-  on(src,s=>{D.sched=s.docs.map(mk);rerender()})}
+const SCHED_TTL_S=60*60*1000,SCHED_TTL_A=30*60*1000;
+function schedStore(rows,v){if(!schedCK)return;LS.s(schedCK,{t:Date.now(),v:v,r:rows.map(x=>{const y={...x};delete y.createdAt;return y})})}
+const SCHED_SAFE=7*24*60*60*1000;
+async function bumpSched(){try{await fsdb.collection('settings').doc('app').set({sv:Date.now()},{merge:true})}catch(e){console.error(e);alert(S.lang==='en'?'Saved, but students could not be notified of the update.':'اتحفظ الجدول لكن تعذّر إبلاغ الطلاب بالتحديث. كلّم الأدمن.')}}
+let schedCK='';
+function schedLocal(row,del){if(!isAdmin())return;const a=(D.sched||[]).filter(x=>x.id!==row.id);if(!del)a.push(row);D.sched=a;schedStore(a)}
+/* الجدول بيتحمّل لما الصفحة تتفتح بس (مش مع كل دخول)، والطالب بيقرأ مجموعته وسكشنه بس، مع كاش ساعة */
+function watchSched(){if(!S.user)return;
+  const adm=isAdmin(),tch=isT(),g=tch?0:myGrp(),s=tch?0:mySec();
+  const k=(tch?'t':'s')+'|'+S.user.id+'|'+(adm?1:0)+'|'+g+'|'+s;if(k===schedKey)return;
+  schedKey=k;D.sched=[];schedCK='';
+  if(tch&&!adm){on(fsdb.collection('schedules').where('teacherId','==',S.user.id),s=>{D.sched=s.docs.map(mk);rerender()});return}
+  if(!tch&&(!g||!s))return;
+  if(!tch&&!S.svL){schedKey='';return}
+  const sv=S.sv||0;
+  schedCK='schedC4:'+k;const ttl=adm?SCHED_TTL_A:SCHED_SAFE,c=LS.g(schedCK,null);
+  if(c&&c.t&&Array.isArray(c.r)&&Date.now()-c.t<ttl&&Date.now()>=c.t&&(adm||c.v===sv)){D.sched=c.r;return}
+  const col=fsdb.collection('schedules');
+  const q=adm?col.limit(800):col.where('group','==',g).where('section','in',[s,0]);
+  const done=rows=>{if(schedKey!==k)return;D.sched=rows;schedStore(rows,sv);rerender()};
+  q.get().then(sn=>done(sn.docs.map(mk))).catch(e=>{console.error('sched',e);if(adm)return;
+    col.where('group','==',g).get().then(sn=>done(sn.docs.map(mk).filter(x=>!+x.section||+x.section===s))).catch(e2=>console.error('sched2',e2))})}
 
 /* ---- النوع (المدرس/الأدمن بس) ---- */
 function genderSel(u){const cur=u.gender||'';return `<select style="width:auto;margin:0;padding:2px 8px" onchange="setGender('${esc(u.id)}',this.value)"><option value="" ${cur?'':'selected'}>${t('genderNone')}</option><option value="m" ${cur==='m'?'selected':''}>${t('genderM')}</option><option value="f" ${cur==='f'?'selected':''}>${t('genderF')}</option></select>`}
@@ -1119,6 +1139,7 @@ function schedCard(x,edit){const g=+x.group||0,s=+x.section||0;
 
 /* ---- الصفحة ---- */
 function schedPage(){
+  watchSched();
   if(!isT()){
     const g=myGrp(),s=mySec(),ds=schedDays();
     let h=`<h2>📅 ${t('sched')}</h2><p class="sm">${t('schedSub')}</p>
@@ -1159,11 +1180,12 @@ async function saveSched(b,id){const er=$('#scErr'),ti=$('#scT').value.trim(),tm
   const old=id?(D.sched||[]).find(z=>z.id===id):null;
   const data={teacherId:(old&&old.teacherId)||S.user.id,group:parseInt($('#scG').value,10)||1,section:parseInt($('#scS').value,10)||0,day:parseInt($('#scD').value,10)||0,time:tm,title:ti.slice(0,120),place:$('#scP').value.trim().slice(0,80),note:$('#scN').value.trim().slice(0,200)};
   b.disabled=true;
-  try{if(id)await fsdb.collection('schedules').doc(id).update(data);
-      else await fsdb.collection('schedules').doc(String(Date.now())).set({...data,createdAt:FV.serverTimestamp()});
+  try{const nid=id||String(Date.now());if(id)await fsdb.collection('schedules').doc(id).update(data);
+      else await fsdb.collection('schedules').doc(nid).set({...data,createdAt:FV.serverTimestamp()});
+      await bumpSched();schedLocal({...data,id:nid},false);
       b.closest('.mod').remove();rerender()}
   catch(e){console.error(e);er.textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
-async function delSched(id){if(!confirm(t('confirmDel')))return;try{await fsdb.collection('schedules').doc(id).delete()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
+async function delSched(id){if(!confirm(t('confirmDel')))return;try{await fsdb.collection('schedules').doc(id).delete();await bumpSched();schedLocal({id},true);rerender()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
 
 theme();R();applyBrand();
 auth.onAuthStateChanged(user=>{if(user){if(!S.user&&!SIGNING)afterLogin(user)}else if(S.user){stop();S.user=null;S.view='intro';R()}});
