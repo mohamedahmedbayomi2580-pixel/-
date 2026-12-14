@@ -337,7 +337,7 @@ Object.assign(T.ar,{aLogin:'تسجيل دخول',aSignup:'إنشاء حساب',a
 Object.assign(T.en,{aLogin:'Log in',aSignup:'Sign up',aWelcome:'Welcome back',aWelcomeS:'Log in and continue your learning journey',aNew:'Start your journey',aNewS:'Create your account and join Egypt\'s best teachers',aEmail:'Email',aPass:'Password',aPassPh:'Enter your password',aForgot:'Forgot your password?',aMainT:'Welcome to your learning journey',aMainS:'Sign up now to reach the best lessons, exams and practice with Egypt\'s top teachers.',aF1:'Outstanding teachers',aF1s:'Clear lessons from top teachers',aF2:'Continuous exams & practice',aF2s:'Regular tests that track your level',aF3:'Close individual follow-up',aF3s:'Detailed reports on your progress',aLogo:'An engineer adopts from Benha',aFirst:'First name',aForgotNeed:'Enter your email first, then press Forgot password',aForgotOk:'Password reset link sent to your email'});
 Object.assign(T.ar,{polls:'الاستطلاعات',pollNew:'استطلاع جديد',pollQ:'نص السؤال',pollQs:'أسئلة',pollOpts:'الاختيارات',pollOpt:'الاختيار',pollAddOpt:'إضافة اختيار',pollAddQ:'＋ إضافة سؤال',pollOpen:'مفتوح',pollClosed:'مقفول',pollEnded:'انتهى',pollClose:'قفل التصويت',pollReopen:'فتح التصويت',pollRes:'النتائج',pollVoted:'اللي صوّتوا',pollPending:'اللي لسه مصوّتش',pollStudents:'عدد الطلاب',pollVote:'صوّت',pollDone:'صوتك اتسجل ✓',pollPick:'جاوب كل الأسئلة الأول',pollChoice:'الاختيار',pollQShort:'س',pollWhen:'وقت التصويت',pollNoVotes:'محدش صوّت لسه',pollCsv:'تصدير CSV',pollAll:'لكل الطلاب',pollAllStudents:'استطلاع لكل الطلاب (مش لطلاب مدرس معيّن)',pollNeedQ:'اكتب السؤال واختيارين على الأقل',pollDup:'فيه اختيارات مكررة',pollEndL:'تاريخ انتهاء التصويت (اختياري)',pollEnds:'ينتهي',pollEndPast:'التاريخ لازم يكون بعد دلوقتي',pollMaxQ:'الحد الأقصى 10 أسئلة في الاستطلاع',pollMaxOpt:'الحد الأقصى 8 اختيارات للسؤال',pollHintT:'اعمل استطلاع بسؤال أو أكتر، وتابع مين صوّت ومين لسه. الطالب مش بيشوف النتايج.',pollHintS:'صوّت مرة واحدة بس، ومش هتقدر تغيّر صوتك بعد كده.',pollMust:'لازم تصوّت عشان الاستطلاع يختفي',pollMulti:'الطالب يختار أكتر من إجابة',pollMultiNote:'سؤال اختيار متعدد، فالمجموع ممكن يزيد عن 100%'});
 Object.assign(T.en,{polls:'Polls',pollNew:'New poll',pollQ:'Question text',pollQs:'Questions',pollOpts:'Options',pollOpt:'Option',pollAddOpt:'Add option',pollAddQ:'＋ Add question',pollOpen:'Open',pollClosed:'Closed',pollEnded:'Ended',pollClose:'Close voting',pollReopen:'Reopen voting',pollRes:'Results',pollVoted:'Voted',pollPending:'Not voted yet',pollStudents:'Students',pollVote:'Vote',pollDone:'Your vote is recorded ✓',pollPick:'Answer every question first',pollChoice:'Choice',pollQShort:'Q',pollWhen:'Voted at',pollNoVotes:'No votes yet',pollCsv:'Export CSV',pollAll:'All students',pollAllStudents:'Poll for all students (not one teacher\'s students)',pollNeedQ:'Write the question and at least 2 options',pollDup:'Duplicate options',pollEndL:'Voting end date (optional)',pollEnds:'Ends',pollEndPast:'The date must be in the future',pollMaxQ:'A poll can have at most 10 questions',pollMaxOpt:'At most 8 options per question',pollHintT:'Create a poll with one or more questions, then track who voted and who has not. Students never see the results.',pollHintS:'You vote once and cannot change your vote.',pollMust:'Vote so the poll can close',pollMulti:'Allow multiple answers',pollMultiNote:'Multiple answers allowed, so totals can exceed 100%'});
-const D={lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}};
+const D={lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],viewsLoaded:false,viewsTried:false,stuN:null,stuNTried:false,adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}};
 let gUnsubs=[],gKey='';
 const S={lang:LS.g('lang','ar'),theme:LS.g('theme','auto'),view:'intro',user:null,menu:false,bell:false,q:'',sq:'',ft:'',brand:LS.g('brand',''),banner:null,bg:'',pf:'all',pt:''};
 const t=k=>(T[S.lang]&&T[S.lang][k])||T.ar[k]||k,$=s=>document.querySelector(s);
@@ -413,7 +413,9 @@ else h=app();
 a.innerHTML=`<main>${h}</main>${footer()}`;
 if(S.view==='teachers'&&isAdmin())loadCounts();
 if(isAdmin()&&['home','teachers','reports'].includes(S.view)&&!D.adm.loaded)loadAdm();
-if(['students','home','teachers','reports','polls'].includes(S.view)&&isAdmin()&&!D.allLoaded){D.allLoaded=true;loadAllStudents()}
+if(['students','reports','polls'].includes(S.view)&&isAdmin()&&!D.allLoaded){D.allLoaded=true;loadAllStudents()}
+if(isAdmin()&&S.view==='home'&&D.stuN==null&&!D.stuNTried)loadStuCount();
+if(isAdmin()&&S.view==='lessons'&&!D.viewsLoaded&&!D.viewsTried)admLoadViews();
 if(S.q&&$('#res'))doSearch()}
 
 const teacherCards=()=>D.teachers.filter(x=>x.id!==S.user.id).map(x=>{const j=(S.user.teachers||[]).includes(x.id),p=D.myReqs.some(r=>r.teacherId===x.id);return `<div class="row"><div class="who">${av(x)}<b>${esc(x.name)}</b></div><div>${j?`<span class="badge g">${t('joined')}</span>`:p?`<span class="sm">${t('pending')}</span> <button class="btn g s" onclick="cancelReq('${esc(x.id)}')">✖</button>`:`<button class="btn p" onclick="askGrade('${esc(x.id)}')">${t('joinReq')}</button>`}</div></div>`}).join('')||`<p>${t('noT')}</p>`;
@@ -437,8 +439,9 @@ if(v==='teachers'){
 }
 
 if(v==='lessons'){const gs=[...D.groups].sort(byOrder);
-  const row=l=>`<div class="row"><b>${esc(l.title)}${l.grade?` <span class="badge">🎓 ${gname(l.grade)}</span>`:''}${T_?` <span class="sm">👥 ${D.views.filter(v=>v.lessonId===l.id).length} · 👁 ${D.views.filter(v=>v.lessonId===l.id).reduce((a,v)=>a+v.count,0)}${+l.maxViews?' · ≤'+l.maxViews:''}</span>`:` ${vInfo(l)}`}</b><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${watch(l)}${T_?`<button class="btn g s" title="${t('viewsBtn')}" onclick="editViews('${esc(l.id)}')">👁 ${t('viewsBtn')}</button>`:''}${T_?`<select style="width:auto;margin:0" onchange="moveLesson('${esc(l.id)}',this.value)"><option value="">${t('noGroup')}</option>${gs.map(g=>`<option value="${esc(g.id)}" ${l.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select><button class="btn s" onclick="delItem('lessons','${esc(l.id)}')">🗑</button>`:''}</div></div>`;
-  h+=`<h2>${t('lessons')}</h2>${T_?`<button class="btn" onclick="addLesson()">＋ ${t('addL')}</button> <button class="btn p" onclick="newGroup()">${t('newGroup')}</button>`:''}`;
+  const vmap={};if(T_)D.views.forEach(v=>{const k=String(v.lessonId),o=vmap[k]||(vmap[k]={n:0,c:0});o.n++;o.c+=+v.count||0});
+  const row=l=>`<div class="row"><b>${esc(l.title)}${l.grade?` <span class="badge">🎓 ${gname(l.grade)}</span>`:''}${T_?(isAdmin()&&!D.viewsLoaded?` <span class="sm">👥 … · 👁 …</span>`:` <span class="sm">👥 ${(vmap[l.id]||{n:0}).n} · 👁 ${(vmap[l.id]||{c:0}).c}${+l.maxViews?' · ≤'+l.maxViews:''}</span>`):` ${vInfo(l)}`}</b><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${watch(l)}${T_?`<button class="btn g s" title="${t('viewsBtn')}" onclick="editViews('${esc(l.id)}')">👁 ${t('viewsBtn')}</button>`:''}${T_?`<select style="width:auto;margin:0" onchange="moveLesson('${esc(l.id)}',this.value)"><option value="">${t('noGroup')}</option>${gs.map(g=>`<option value="${esc(g.id)}" ${l.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select><button class="btn s" onclick="delItem('lessons','${esc(l.id)}')">🗑</button>`:''}</div></div>`;
+  h+=`<h2>${t('lessons')}</h2>${T_?`<button class="btn" onclick="addLesson()">＋ ${t('addL')}</button> <button class="btn p" onclick="newGroup()">${t('newGroup')}</button>`:''}${isAdmin()?` <button class="btn g s" title="${S.lang==='ar'?'تحديث المشاهدات':'Refresh views'}" onclick="admLoadViews(true)">⟳ ${S.lang==='ar'?'المشاهدات':'Views'}</button>`:''}`;
   if(T_){
   gs.forEach(g=>{const arr=ls.filter(l=>l.groupId===g.id);h+=`<div class="grp"><h3>📁 ${esc(g.name)} (${arr.length})</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g s" onclick="editGroup('${esc(g.id)}')">✏️</button>${arr.length?`<button class="btn g s" title="${t('syncGT')}" onclick="syncG('${esc(g.id)}')">⟳</button>`:''}<button class="btn s" onclick="delGroup('${esc(g.id)}')">🗑 ${t('del')}</button></div></div>${arr.map(row).join('')||`<p class="sm">—</p>`}`});
   const rest=ls.filter(l=>!l.groupId||!gs.some(g=>g.id===l.groupId));
@@ -486,8 +489,11 @@ function perfProgress(){
  ${iE?`<h4>📄 ${t('pExams')} — ${de.length}/${ex.length} (${pc(de.length,ex.length)}%)</h4>${bar(de.length,ex.length)}${[...ex].sort(byNew).map(e=>li(D.subs.some(s=>s.examId===e.id),e.title)).join('')||`<p class="sm">—</p>`}`:''}`}
 function stList(q){const src=isAdmin()?D.all:D.students;
 const gf=S.fg||'';
+const kf=(q||'')+'|'+(S.ft||'')+'|'+gf;if(kf!==S.stKey){S.stKey=kf;S.stPage=1}
 const f=src.filter(u=>[u.fn,u.sn,u.fam,u.gm,u.ph].join(' ').toLowerCase().includes((q||'').toLowerCase())&&(!S.ft||(u.teachers||[]).includes(S.ft))&&(!gf||(gf==='n'?!u.gender:u.gender===gf)));
-S.sel=S.sel||{};const vis=f.map(u=>u.id);S.vis=vis;const nsel=vis.filter(i=>S.sel[i]).length;
+/* الأدمن: عرض 25 طالب في المرة بدل الجدول كله مرة واحدة */
+const adm=isAdmin(),per=25,pg=adm?Math.max(1,S.stPage||1):1,shown=adm?f.slice(0,pg*per):f;
+S.sel=S.sel||{};const vis=shown.map(u=>u.id);S.vis=vis;S.visAll=f.map(u=>u.id);const nsel=vis.filter(i=>S.sel[i]).length;
 const tb=f.length?`<div class="row"><label class="who" style="cursor:pointer"><input type="checkbox" style="width:auto;margin:0" ${nsel===vis.length?'checked':''} onchange="selAll(this.checked)"><b>${t('selAll')} (${nsel}/${vis.length})</b></label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn p s" ${nsel?'':'disabled'} onclick="msgStudents(selIds())">💌 ${t('msgSel')}</button><button class="btn s" ${nsel?'':'disabled'} onclick="delStudents(selIds())">🗑 ${t('delSel')}</button><button class="btn s" style="background:#444" onclick="delAll()">⚠️ ${t('delAll')}</button></div></div>`:'';
 const rowH=u=>{const b=u.ban&&u.ban>Date.now();
 const gn=D.groups.filter(g=>(g.allowed||[]).includes(u.id)).map(g=>'📁 '+esc(g.name));
@@ -495,7 +501,8 @@ const ln=D.lessons.filter(l=>(l.allowed||[]).includes(u.id)).map(l=>esc(l.title)
 const tn=(u.teachers||[]).map(id=>{const x=D.teachers.find(z=>z.id===id);return x?esc(x.name):''}).filter(Boolean).join('، ');
 return `<div class="row" style="align-items:flex-start"><div class="who" style="flex:1;min-width:230px;align-items:flex-start"><input type="checkbox" style="width:auto;margin:18px 0 0" ${S.sel[u.id]?'checked':''} onchange="selS('${esc(u.id)}',this.checked)">${av({photo:u.photo,name:u.fn})}<div><b>${esc(u.fn)} ${esc(u.sn)} ${esc(u.fam)}</b><div class="sm" style="line-height:1.9">✉️ ${esc(u.gm||u.email)}<br>📱 ${esc(u.ph)} · 👨 ${esc(u.fp)}<br>${t('joinedAt')}: ${esc(tstr(u.createdAt))}<br>🎓 ${gradeSel(u)}${tn?`<br>🧑‍🏫 ${tn}`:''}<br>👤 ${t('genderL')}: ${genderSel(u)}<br>📅 ${t('grpL')}: ${grpSel(u)} · ${t('secL')}: ${secSel(u)}<br>${t('allowedN')}: ${[...gn,...ln].join('، ')||'—'}${b?`<br><span style="color:var(--red)">${t('banned')} ${new Date(u.ban).toLocaleString()}</span>`:''}</div></div></div><div style="display:grid;gap:6px"><button class="btn p s" onclick="allow('${esc(u.id)}')">＋ ${t('lessons')}</button><button class="btn s" onclick="ban('${esc(u.id)}')">${b?t('unban'):'⛔ '+t('ban')}</button><button class="btn g s" onclick="resetPw('${esc(u.id)}')">🔑 ${t('resetPw')}</button><button class="btn p s" onclick="msgStudents(['${esc(u.id)}'])">💌 ${t('msg')}</button><button class="btn s" onclick="delStudents(['${esc(u.id)}'])">🗑 ${t('del')}</button></div></div>`};
 const gOf=u=>(u.grades||{})[gradeKey()]||'';
-return tb+['1','2','3',''].map(g=>{const a=f.filter(u=>gOf(u)===g);return a.length?`<div class="grp"><h3>🎓 ${gname(g)} (${a.length})</h3></div>`+a.map(rowH).join(''):''}).join('')||`<p>${t('nf')}</p>`}
+const more=adm&&f.length>shown.length?`<button class="btn g" style="width:100%;margin:10px 0" onclick="S.stPage=${pg+1};drawStudents()">⬇ ${S.lang==='ar'?'عرض المزيد':'Show more'} (${shown.length}/${f.length})</button>`:'';
+return (tb+['1','2','3',''].map(g=>{const a=f.filter(u=>gOf(u)===g),b=shown.filter(u=>gOf(u)===g);return a.length?`<div class="grp"><h3>🎓 ${gname(g)} (${a.length===b.length?a.length:b.length+'/'+a.length})</h3></div>`+b.map(rowH).join(''):''}).join('')||`<p>${t('nf')}</p>`)+more}
 function drawStudents(){const c=$('#st');if(c)c.innerHTML=stList(S.sq)}
 function allow(sid){const u=(isAdmin()?D.all:D.students).find(x=>x.id===sid);if(!u)return;
 modal(`<h3>${t('allow')}</h3><div class="sm">${esc(u.fn)} ${esc(u.fam)}</div>${D.groups.length?`<h4>📁 ${t('grantG')}</h4>${[...D.groups].sort(byOrder).map(g=>`<label class="row"><span>📁 ${esc(g.name)}</span><input type="checkbox" style="width:auto" ${(g.allowed||[]).includes(sid)?'checked':''} onchange="togG('${esc(sid)}','${esc(g.id)}',this)"></label>`).join('')}`:''}<h4>📘 ${t('grantL')}</h4>${[...D.lessons].sort(byNew).map(l=>`<label class="row"><span>${esc(l.title)}</span><input type="checkbox" style="width:auto" ${(l.allowed||[]).includes(sid)?'checked':''} onchange="tog('${esc(sid)}','${esc(l.id)}',this)"></label>`).join('')||`<p>${t('none')}</p>`}`)}
@@ -606,7 +613,7 @@ async function doSignup(){
 }
 async function resetOld(em){const e=$('#e');try{await auth.sendPasswordResetEmail(em);e.className='ok';e.textContent=S.lang==='ar'?'تم إرسال الرابط لإيميلك. غيّر كلمة السر ثم ارجع اضغط «إنشاء جديد» بنفس الإيميل وكلمة السر الجديدة.':'Link sent. Reset your password, then sign up again with the same email and the new password.'}catch(err){console.error(err);e.textContent=authMessage(err)}}
 function stop(){[...unsubs,...examUnsubs,...gUnsubs].forEach(f=>{try{f()}catch(e){}});unsubs=[];examUnsubs=[];gUnsubs=[];examKey='';gKey='';
-  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls();schedKey='';D.sched=[]}
+  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],viewsLoaded:false,viewsTried:false,stuN:null,stuNTried:false,adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls();schedKey='';D.sched=[]}
 async function afterLogin(user){
   stop();
   let isAdm=false;
@@ -624,14 +631,14 @@ async function afterLogin(user){
 function on(q,fn){unsubs.push(q.onSnapshot(fn,e=>console.error('listener',e)))}
 function startTeacher(){const me=S.user.id,c=n=>fsdb.collection(n);
   const q=n=>isAdmin()?c(n):c(n).where('teacherId','==',me);
-  on(q('lessons'),s=>{D.lessons=s.docs.map(mk);rerender()});
-  on(q('groups'),s=>{D.groups=s.docs.map(mk);rerender()});
-  on(c('users').where('teachers','array-contains',me),s=>{D.students=s.docs.map(mk);rerender()});
-  on(c('requests').where('teacherId','==',me),s=>{D.reqs=s.docs.map(mk);rerender()});
-  on(c('exams').where('teacherId','==',me),s=>{D.exams=s.docs.map(mk);rerender()});
-  on(c('submissions').where('teacherId','==',me),s=>{D.subs=s.docs.map(mk);rerender()});
-  on(c('teachers'),s=>{D.teachers=s.docs.map(mk);const m_=D.teachers.find(x=>x.id===S.user.id);if(m_&&m_.off&&!isAdmin()){alert(t('tOffMsg'));logout();return}rerender()});
-  on(q('lessonViews'),s=>{D.views=s.docs.map(mk);rerender()});
+  on(q('lessons'),s=>{D.lessons=s.docs.map(mk);rerenderSoon()});
+  on(q('groups'),s=>{D.groups=s.docs.map(mk);rerenderSoon()});
+  on(c('users').where('teachers','array-contains',me),s=>{D.students=s.docs.map(mk);rerenderSoon()});
+  on(c('requests').where('teacherId','==',me),s=>{D.reqs=s.docs.map(mk);rerenderSoon()});
+  on(c('exams').where('teacherId','==',me),s=>{D.exams=s.docs.map(mk);rerenderSoon()});
+  on(c('submissions').where('teacherId','==',me),s=>{D.subs=s.docs.map(mk);rerenderSoon()});
+  on(c('teachers'),s=>{D.teachers=s.docs.map(mk);const m_=D.teachers.find(x=>x.id===S.user.id);if(m_&&m_.off&&!isAdmin()){alert(t('tOffMsg'));logout();return}rerenderSoon()});
+  if(!isAdmin())on(q('lessonViews'),s=>{D.views=s.docs.map(mk);rerenderSoon()});
   watchPolls();watchVotes();
 }
 function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
@@ -650,6 +657,9 @@ function mergeL(){const m={};D.lessonsA.forEach(l=>m[l.id]=l);Object.values(D.le
 function watchExams(){const key=(S.user.teachers||[]).join(',');if(key===examKey)return;examKey=key;examUnsubs.forEach(f=>f());examUnsubs=[];D.examsBy={};D.exams=[];
   (S.user.teachers||[]).forEach(tid=>{examUnsubs.push(fsdb.collection('exams').where('teacherId','==',tid).onSnapshot(s=>{D.examsBy[tid]=s.docs.map(mk);D.exams=[].concat(...Object.values(D.examsBy));rerender()},e=>console.error('exams',e)))})}
 function rerender(){if(!S.user||document.querySelector('.mod,.lb'))return;if(['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName))return;R()}
+/* الأدمن: تجميع إعادة الرسم بدل ما كل تغيير يعيد بناء الصفحة كلها */
+let rrT=null;
+function rerenderSoon(){if(!isAdmin())return rerender();if(rrT)clearTimeout(rrT);rrT=setTimeout(()=>{rrT=null;rerender()},800)}
 async function logout(){stop();try{await auth.signOut()}catch(e){console.error(e)}S.user=null;S.view='intro';R()}
 async function changePassword(){
   const msg=$('#pwerr'),old=$('#oldpw').value,next=$('#newpw').value,conf=$('#confpw').value,ar=S.lang==='ar';msg.className='err';msg.textContent='';
@@ -676,7 +686,7 @@ function view(id){const l=D.lessons.find(x=>String(x.id)===String(id));if(!l)ret
 async function countView(l,n){const did=l.id+'_'+S.user.id,r=fsdb.collection('lessonViews').doc(did),v=D.views.find(x=>x.lessonId===l.id);
   if(v)v.count=n+1;else D.views.push({id:did,studentId:S.user.id,lessonId:l.id,teacherId:l.teacherId,count:1});rerender();
   try{n?await r.update({count:n+1}):await r.set({studentId:S.user.id,lessonId:l.id,teacherId:l.teacherId,count:1})}catch(e){console.error(e)}}
-function editViews(lid){const l=D.lessons.find(x=>x.id===lid);if(!l)return;const src=[...D.students,...D.all],vs=D.views.filter(v=>v.lessonId===lid);
+async function editViews(lid){const l=D.lessons.find(x=>x.id===lid);if(!l)return;if(isAdmin()&&!D.viewsLoaded)await admLoadViews();const src=[...D.students,...D.all],vs=D.views.filter(v=>v.lessonId===lid);
   modal(`<h3>👁 ${t('viewsTitle')}</h3><div class="sm">${esc(l.title)}</div><label class="sm">${t('maxViewsL')}</label><input id="mv" type="number" min="0" value="${+l.maxViews||0}"><div class="err" id="mverr"></div><button class="btn" onclick="saveMaxViews('${esc(lid)}',this)">${t('save')}</button><h4>${t('viewsStat')}: ${vs.length} · ${t('viewsTot')}: ${vs.reduce((a,v)=>a+v.count,0)}</h4>${vs.map(v=>{const u=src.find(x=>x.id===v.studentId);return `<div class="row"><span>${esc(u?(u.fn+' '+(u.fam||'')).trim():v.studentId)} · 👁 ${v.count}${+l.maxViews?'/'+l.maxViews:''}</span><button class="btn s" onclick="resetViews('${esc(v.id)}',this)">${t('resetV')}</button></div>`}).join('')||`<p class="sm">${t('noViewsYet')}</p>`}`)}
 async function saveMaxViews(lid,b){const n=Math.max(0,parseInt($('#mv').value)||0);b.disabled=true;try{await fsdb.collection('lessons').doc(lid).update({maxViews:n});const l=D.lessons.find(x=>x.id===lid);if(l)l.maxViews=n;b.closest('.mod').remove();rerender()}catch(e){console.error(e);$('#mverr').textContent=t('errG')+' '+(e.code||'');b.disabled=false}}
 async function resetViews(did,b){try{await fsdb.collection('lessonViews').doc(did).delete();D.views=D.views.filter(v=>v.id!==did);b.closest('.row').remove()}catch(e){console.error(e);alert(t('errG')+' '+(e.code||''))}}
@@ -759,9 +769,9 @@ const selIds=()=>(S.vis||[]).filter(i=>S.sel&&S.sel[i]);
 function delStudents(ids){ids=[...ids];if(!ids.length)return;
   const m=(ids.length>1?t('confirmDelN').replace('{n}',ids.length):t('confirmDelOne'))+'\n\n'+(isAdmin()?t('delNoteA'):t('delNoteT'));
   if(!confirm(m))return;doDel(ids)}
-function delAll(){const n=(S.vis||[]).length;if(!n)return;
+function delAll(){const all=S.visAll||S.vis||[],n=all.length;if(!n)return;
   if(!confirm(t('confirmAll').replace('{n}',n)+'\n\n'+(isAdmin()?t('delNoteA'):t('delNoteT'))))return;
-  if(!confirm(t('confirmAll2')))return;doDel([...S.vis])}
+  if(!confirm(t('confirmAll2')))return;doDel([...all])}
 async function doDel(ids){const me=S.user.id,adm=isAdmin(),ops=[],c=n=>fsdb.collection(n);
   ids.forEach(id=>{
     if(adm)ops.push(b=>b.delete(c('users').doc(id)));
@@ -825,9 +835,24 @@ const colOk=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:COLORS[0];
 
 /* ---- بيانات المدرس الرئيسي (تحميل مرة واحدة + تحديث يدوي) ---- */
 async function loadAdm(force){if(!isAdmin()||D.adm.busy)return;if(D.adm.loaded&&!force)return;D.adm.busy=true;
- try{const c=n=>fsdb.collection(n).get();const r=await Promise.all([c('lessons'),c('exams'),c('submissions'),c('lessonViews')]);
-  D.adm={loaded:true,busy:false,lessons:r[0].docs.map(mk),exams:r[1].docs.map(mk),subs:r[2].docs.map(mk),views:r[3].docs.map(mk)}}
+ /* الدروس موجودة أصلاً في D.lessons، والمشاهدات بقت تتحمّل عند الحاجة بس */
+ try{const c=n=>fsdb.collection(n).get();const r=await Promise.all([c('exams'),c('submissions')]);
+  D.adm={loaded:true,busy:false,lessons:D.lessons,exams:r[0].docs.map(mk),subs:r[1].docs.map(mk),views:D.views}}
  catch(e){console.error(e);D.adm.busy=false;D.adm.loaded=true;D.adm.err=true}
+ rerenderSoon()}
+/* عدد الطلاب برقم واحد بدل تحميل كل مستندات الطلبة */
+async function loadStuCount(){if(!isAdmin()||D.stuNTried)return;D.stuNTried=true;
+ try{const s=await fsdb.collection('users').where('role','==','s').count().get();D.stuN=s.data().count;rerender()}
+ catch(e){console.error(e);if(!D.allLoaded){D.allLoaded=true;loadAllStudents()}}}
+function refreshHome(){loadAdm(true);D.stuN=null;D.stuNTried=false;loadStuCount()}
+/* مشاهدات الدروس: تحميل عند فتح صفحة الدروس (أو بزر التحديث) بدل مستمع على كل المجموعة */
+let viewsBusy=false;
+async function admLoadViews(force){if(!isAdmin()||viewsBusy)return;if(D.viewsLoaded&&!force)return;
+ if(force)D.viewsTried=false;
+ viewsBusy=true;
+ try{const s=await fsdb.collection('lessonViews').get();D.views=s.docs.map(mk);D.viewsLoaded=true;D.viewsTried=true}
+ catch(e){console.error(e);D.viewsTried=true}
+ finally{viewsBusy=false}
  rerender()}
 
 /* ---- إعلان عام ---- */
@@ -879,7 +904,7 @@ setInterval(noticeTick,1000);
 
 /* ---- إدارة المدرسين: نشاط + إيقاف/تفعيل ---- */
 function tAct(x){const A=D.adm;let h=x.off?`<span class="badge off">⛔ ${t('suspended')}</span>`:'';if(!A.loaded)return h;
- const ls=A.lessons.filter(l=>l.teacherId===x.id),ex=A.exams.filter(e=>e.teacherId===x.id),sb=A.subs.filter(s=>s.teacherId===x.id);
+ const ls=D.lessons.filter(l=>l.teacherId===x.id),ex=A.exams.filter(e=>e.teacherId===x.id),sb=A.subs.filter(s=>s.teacherId===x.id);
  const ts=[...ls.map(l=>+l.id),...ex.map(e=>+e.id),...sb.map(s=>tsec(s.at)*1000)].filter(n=>n>1e12);const last=ts.length?Math.max(...ts):0;
  return h+`<div class="sm">📖 ${ls.length} · 📄 ${ex.length} · 📝 ${sb.length} (${sb.filter(s=>s.grade==null).length} ${t('ungraded')}) · ${t('lastAct')}: ${last?new Date(last).toLocaleDateString():'—'}</div>`}
 async function togTeacher(tid){const x=D.teachers.find(z=>z.id===tid);if(!x||tid===S.user.id)return;const off=!x.off;if(off&&!confirm(t('confirmSusp')))return;
@@ -890,7 +915,7 @@ const upExams=()=>[...D.exams].filter(e=>e.end>Date.now()&&(!e.grade||e.grade===
 function left(ms){const d=ms-Date.now();if(d<=0)return t('ended');const m=Math.floor(d/6e4),h=Math.floor(m/60),dd=Math.floor(h/24);return dd>0?`${dd} ${t('dayU')} ${h%24} ${t('hourU')}`:h>0?`${h} ${t('hourU')} ${m%60} ${t('minU')}`:`${m} ${t('minU')}`}
 function stuProg(){const ls=D.lessons,ex=D.exams.filter(e=>!e.grade||e.grade===myGrade(e.teacherId));const done=ls.filter(l=>vc(l.id)>0).length+ex.filter(e=>D.subs.some(s=>s.examId===e.id)).length,tot=ls.length+ex.length;return{done,tot,pc:tot?Math.round(done/tot*100):0}}
 function homeNM(ls){const adm=isAdmin(),A=D.adm,ready=adm&&A.loaded&&!A.err,b=S.banner||{};
- const L_=ready?[...A.lessons].sort(byNew):ls,E_=ready?A.exams:D.exams;
+ const L_=ready?[...D.lessons].sort(byNew):ls,E_=ready?A.exams:D.exams;
  let h='';const an=S.ann;
  if(an&&an.text&&(adm||LS.g('annSeen','')!==(an.id||'')))h+=annBar(an,adm);
  if(!adm){const soon=upExams().filter(x=>x.e.end-Date.now()<172800000);
@@ -898,8 +923,8 @@ function homeNM(ls){const adm=isAdmin(),A=D.adm,ready=adm&&A.loaded&&!A.err,b=S.
  h+=bannerH();
  /* TL */
  let tl;
- if(adm){const stu=D.allLoaded?D.all.length:'…';
-  tl=`<div class="nmc"><div class="lrow"><h3>📊 ${t('overview')}</h3><button class="btn g s" onclick="loadAdm(true);loadAllStudents()">⟳</button></div><div class="stat4"><div><b>${stu}</b><span>${t('students')}</span></div><div><b>${D.teachers.length}</b><span>${t('teachers')}</span></div><div><b>${ready?L_.length:'…'}</b><span>${t('lessons')}</span></div><div><b>${ready?E_.length:'…'}</b><span>${t('exams')}</span></div></div><div class="avs">${D.teachers.slice(0,6).map(x=>av(x)).join('')}</div><button class="btn wide" style="margin-top:auto" onclick="annModal()">📢 ${t('announce')}</button></div>`}
+ if(adm){const stu=D.stuN!=null?D.stuN:(D.allLoaded?D.all.length:'…');
+  tl=`<div class="nmc"><div class="lrow"><h3>📊 ${t('overview')}</h3><button class="btn g s" onclick="refreshHome()">⟳</button></div><div class="stat4"><div><b>${stu}</b><span>${t('students')}</span></div><div><b>${D.teachers.length}</b><span>${t('teachers')}</span></div><div><b>${ready?L_.length:'…'}</b><span>${t('lessons')}</span></div><div><b>${ready?E_.length:'…'}</b><span>${t('exams')}</span></div></div><div class="avs">${D.teachers.slice(0,6).map(x=>av(x)).join('')}</div><button class="btn wide" style="margin-top:auto" onclick="annModal()">📢 ${t('announce')}</button></div>`}
  else{const ot=D.teachers.filter(x=>x.id!==S.user.id),jn=(S.user.teachers||[]).length;
   tl=`<div class="nmc"><h3>🧑‍🏫 ${t('availT')} (${ot.length})</h3><div class="avs">${ot.slice(0,6).map(x=>av(x)).join('')||`<p class="sm">${t('noT')}</p>`}</div><p class="sm">${t('mT')}: <b>${jn}</b>${jn?'':' — '+t('noJoin')}</p><button class="btn wide" style="margin-top:auto" onclick="go('teachers')">${t('teachers')}</button></div>`}
  /* TR */
@@ -960,7 +985,7 @@ let POLLS=[],PVOTES=[],pollsBy={},pollUnsubs=[],voteUnsubs=[],pollKey='',voteKey
 function stopPolls(){pollUnsubs.forEach(f=>{try{f()}catch(e){}});voteUnsubs.forEach(f=>{try{f()}catch(e){}});pollUnsubs=[];voteUnsubs=[];pollsBy={};pollKey='';voteKey='';POLLS=[];PVOTES=[];
   const pp=document.getElementById('pntc');if(pp)pp.remove();pollPopKey='';}
 const pollSort=a=>[...a].sort((x,y)=>tsec(y.createdAt)-tsec(x.createdAt));
-function pollMerge(){const m={};Object.values(pollsBy).forEach(a=>a.forEach(p=>m[p.id]=p));POLLS=Object.values(m);rerender();pollTick()}
+function pollMerge(){const m={};Object.values(pollsBy).forEach(a=>a.forEach(p=>m[p.id]=p));POLLS=Object.values(m);rerenderSoon();pollTick()}
 function watchPolls(){if(!S.user)return;const stu=S.user.role==='s',ids=stu?[...(S.user.teachers||[])].sort():[];
   const k=stu?('s|'+ids.join(',')):('t|'+S.user.id+'|'+(isAdmin()?1:0));if(k===pollKey)return;
   pollKey=k;pollUnsubs.forEach(f=>{try{f()}catch(e){}});pollUnsubs=[];pollsBy={};
@@ -973,7 +998,7 @@ function watchVotes(){if(!S.user)return;const stu=S.user.role==='s';
   voteKey=k;voteUnsubs.forEach(f=>{try{f()}catch(e){}});voteUnsubs=[];
   const src=stu?fsdb.collection('pollVotes').where('studentId','==',S.user.id)
     :(isAdmin()?fsdb.collection('pollVotes'):fsdb.collection('pollVotes').where('teacherId','==',S.user.id));
-  voteUnsubs.push(src.onSnapshot(s=>{PVOTES=s.docs.map(mk);rerender();pollTick()},e=>console.error('pollVotes',e)))}
+  voteUnsubs.push(src.onSnapshot(s=>{PVOTES=s.docs.map(mk);rerenderSoon();pollTick()},e=>console.error('pollVotes',e)))}
 let pollPopKey='';
 function pollTick(){const el=document.getElementById('pntc'),ntc=document.getElementById('ntc');
   const top=ntc?Math.round(ntc.getBoundingClientRect().bottom+12)+'px':'';
