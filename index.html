@@ -337,7 +337,9 @@ Object.assign(T.ar,{aLogin:'تسجيل دخول',aSignup:'إنشاء حساب',a
 Object.assign(T.en,{aLogin:'Log in',aSignup:'Sign up',aWelcome:'Welcome back',aWelcomeS:'Log in and continue your learning journey',aNew:'Start your journey',aNewS:'Create your account and join Egypt\'s best teachers',aEmail:'Email',aPass:'Password',aPassPh:'Enter your password',aForgot:'Forgot your password?',aMainT:'Welcome to your learning journey',aMainS:'Sign up now to reach the best lessons, exams and practice with Egypt\'s top teachers.',aF1:'Outstanding teachers',aF1s:'Clear lessons from top teachers',aF2:'Continuous exams & practice',aF2s:'Regular tests that track your level',aF3:'Close individual follow-up',aF3s:'Detailed reports on your progress',aLogo:'An engineer adopts from Benha',aFirst:'First name',aForgotNeed:'Enter your email first, then press Forgot password',aForgotOk:'Password reset link sent to your email'});
 Object.assign(T.ar,{polls:'الاستطلاعات',pollNew:'استطلاع جديد',pollQ:'نص السؤال',pollQs:'أسئلة',pollOpts:'الاختيارات',pollOpt:'الاختيار',pollAddOpt:'إضافة اختيار',pollAddQ:'＋ إضافة سؤال',pollOpen:'مفتوح',pollClosed:'مقفول',pollEnded:'انتهى',pollClose:'قفل التصويت',pollReopen:'فتح التصويت',pollRes:'النتائج',pollVoted:'اللي صوّتوا',pollPending:'اللي لسه مصوّتش',pollStudents:'عدد الطلاب',pollVote:'صوّت',pollDone:'صوتك اتسجل ✓',pollPick:'جاوب كل الأسئلة الأول',pollChoice:'الاختيار',pollQShort:'س',pollWhen:'وقت التصويت',pollNoVotes:'محدش صوّت لسه',pollCsv:'تصدير CSV',pollAll:'لكل الطلاب',pollAllStudents:'استطلاع لكل الطلاب (مش لطلاب مدرس معيّن)',pollNeedQ:'اكتب السؤال واختيارين على الأقل',pollDup:'فيه اختيارات مكررة',pollEndL:'تاريخ انتهاء التصويت (اختياري)',pollEnds:'ينتهي',pollEndPast:'التاريخ لازم يكون بعد دلوقتي',pollMaxQ:'الحد الأقصى 10 أسئلة في الاستطلاع',pollMaxOpt:'الحد الأقصى 8 اختيارات للسؤال',pollHintT:'اعمل استطلاع بسؤال أو أكتر، وتابع مين صوّت ومين لسه. الطالب مش بيشوف النتايج.',pollHintS:'صوّت مرة واحدة بس، ومش هتقدر تغيّر صوتك بعد كده.',pollMust:'لازم تصوّت عشان الاستطلاع يختفي',pollMulti:'الطالب يختار أكتر من إجابة',pollMultiNote:'سؤال اختيار متعدد، فالمجموع ممكن يزيد عن 100%'});
 Object.assign(T.en,{polls:'Polls',pollNew:'New poll',pollQ:'Question text',pollQs:'Questions',pollOpts:'Options',pollOpt:'Option',pollAddOpt:'Add option',pollAddQ:'＋ Add question',pollOpen:'Open',pollClosed:'Closed',pollEnded:'Ended',pollClose:'Close voting',pollReopen:'Reopen voting',pollRes:'Results',pollVoted:'Voted',pollPending:'Not voted yet',pollStudents:'Students',pollVote:'Vote',pollDone:'Your vote is recorded ✓',pollPick:'Answer every question first',pollChoice:'Choice',pollQShort:'Q',pollWhen:'Voted at',pollNoVotes:'No votes yet',pollCsv:'Export CSV',pollAll:'All students',pollAllStudents:'Poll for all students (not one teacher\'s students)',pollNeedQ:'Write the question and at least 2 options',pollDup:'Duplicate options',pollEndL:'Voting end date (optional)',pollEnds:'Ends',pollEndPast:'The date must be in the future',pollMaxQ:'A poll can have at most 10 questions',pollMaxOpt:'At most 8 options per question',pollHintT:'Create a poll with one or more questions, then track who voted and who has not. Students never see the results.',pollHintS:'You vote once and cannot change your vote.',pollMust:'Vote so the poll can close',pollMulti:'Allow multiple answers',pollMultiNote:'Multiple answers allowed, so totals can exceed 100%'});
-const D={lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],viewsLoaded:false,viewsTried:false,stuN:null,stuNTried:false,adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}};
+Object.assign(T.ar,{visits:'الزيارات',visitsSub:'مين دخل المنصة والساعة كام',visitsToday:'دخلوا النهاردة',visitsNone:'لسه محدش دخل اليوم ده',visitsColName:'الطالب',visitsColGrp:'المجموعة',visitsColSec:'السكشن',visitsColTime:'وقت الدخول',visitsDay:'التاريخ',visitsRef:'تحديث',visitsCsv:'تصدير CSV',visitsOf:'من أصل',visitsHint:'السجل بيتكتب مرة واحدة لكل طالب في اليوم، أول ما يفتح المنصة.',visitsErr:'تعذّر تحميل الزيارات. لو دي أول مرة، اتأكد إن قواعد الفايرستور الجديدة اتنشرت.'});
+Object.assign(T.en,{visits:'Visits',visitsSub:'Who entered the platform and at what time',visitsToday:'Entered today',visitsNone:'Nobody entered on this day yet',visitsColName:'Student',visitsColGrp:'Group',visitsColSec:'Section',visitsColTime:'Entry time',visitsDay:'Date',visitsRef:'Refresh',visitsCsv:'Export CSV',visitsOf:'of',visitsHint:'One record per student per day, written when the platform opens.',visitsErr:'Could not load visits. If this is the first time, make sure the new Firestore rules are published.'});
+const D={lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],viewsLoaded:false,viewsTried:false,stuN:null,stuNTried:false,visits:[],visitsDate:'',visitsDay:'',visitsLoaded:false,visitsBusy:false,visitsErr:'',adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}};
 let gUnsubs=[],gKey='';
 const S={lang:LS.g('lang','ar'),theme:LS.g('theme','auto'),view:'intro',user:null,menu:false,bell:false,q:'',sq:'',ft:'',brand:LS.g('brand',''),banner:null,bg:'',pf:'all',pt:''};
 const t=k=>(T[S.lang]&&T[S.lang][k])||T.ar[k]||k,$=s=>document.querySelector(s);
@@ -416,11 +418,12 @@ if(isAdmin()&&['home','teachers','reports'].includes(S.view)&&!D.adm.loaded)load
 if(['students','reports','polls'].includes(S.view)&&isAdmin()&&!D.allLoaded){D.allLoaded=true;loadAllStudents()}
 if(isAdmin()&&S.view==='home'&&D.stuN==null&&!D.stuNTried)loadStuCount();
 if(isAdmin()&&S.view==='lessons'&&!D.viewsLoaded&&!D.viewsTried)admLoadViews();
+if(isAdmin()&&S.view==='visits')loadVisits();
 if(S.q&&$('#res'))doSearch()}
 
 const teacherCards=()=>D.teachers.filter(x=>x.id!==S.user.id).map(x=>{const j=(S.user.teachers||[]).includes(x.id),p=D.myReqs.some(r=>r.teacherId===x.id);return `<div class="row"><div class="who">${av(x)}<b>${esc(x.name)}</b></div><div>${j?`<span class="badge g">${t('joined')}</span>`:p?`<span class="sm">${t('pending')}</span> <button class="btn g s" onclick="cancelReq('${esc(x.id)}')">✖</button>`:`<button class="btn p" onclick="askGrade('${esc(x.id)}')">${t('joinReq')}</button>`}</div></div>`}).join('')||`<p>${t('noT')}</p>`;
 function app(){const v=S.view,ls=[...D.lessons].sort(byNew),T_=isT();
-const items=T_?[['home','🏠'],['lessons','📖'],['exams','📄'],['students','👥'],['reports','📊'],['sched','📅'],['polls','🗳️'],...(isAdmin()?[['teachers','🧑‍🏫']]:[]),['set','⚙️']]:[['home','🏠'],['teachers','🧑‍🏫'],['lessons','📖'],['exams','📄'],['perf','📈'],['sched','📅'],['polls','🗳️'],['set','⚙️']];
+const items=T_?[['home','🏠'],['lessons','📖'],['exams','📄'],['students','👥'],['reports','📊'],['sched','📅'],['polls','🗳️'],...(isAdmin()?[['visits','🕒'],['teachers','🧑‍🏫']]:[]),['set','⚙️']]:[['home','🏠'],['teachers','🧑‍🏫'],['lessons','📖'],['exams','📄'],['perf','📈'],['sched','📅'],['polls','🗳️'],['set','⚙️']];
 const watch=l=>lessonOut(l)?`<button class="btn g" disabled>🚫 ${t('watched')} ${vc(l.id)}/${+l.maxViews}</button>`:`<button class="btn p" onclick="view('${esc(l.id)}')">${watched(l.id)?'↻':'▶'} ${t('watch')}</button>`;
 let h=`<div class="top"><button class="ham" onclick="S.menu=true;R()"><i></i><i></i><i></i></button><span class="brandN" style="font-weight:900;color:var(--red)">${brand()}</span><div class="tright"><button class="avbtn" onclick="myPhoto()" title="${t('profileT')}">${avSm(myCard())}</button><button class="bell" onclick="toggleBell()">🔔${T_?`<b>${ls.length}</b>`:((D.msgs||[]).some(m=>!m.read)?`<b>${(D.msgs||[]).filter(m=>!m.read).length}</b>`:'')}</button><div class="tsw"><div class="sbar">🔍<input id="q" value="${esc(S.q)}" placeholder="${t('search')}" oninput="S.q=this.value;doSearch()"></div><div id="res" class="sres"></div></div></div></div>`;
 if(S.bell)h+=`<div class="drop">${T_?'':(D.msgs||[]).map(noteH).join('')}${ls.slice(0,4).map(l=>`<div class="sm" style="padding:6px 0">${esc(l.title)}</div>`).join('')||((!T_&&(D.msgs||[]).length)?'':`<div class="sm">${t('none')}</div>`)}</div>`;
@@ -467,6 +470,7 @@ if(v==='set')h+=`<h2>${t('set')}</h2><div class="row"><b>${t('lang')}</b><select
 
 if(v==='students'){const adm=isAdmin(),src=adm?D.all:D.students;
   h+=`<h2>${adm?t('allStudents'):t('myStudents')} (${src.length}) ${adm?`<button class="btn g s" onclick="loadAllStudents()">⟳ ${t('refresh')}</button>`:''}<button class="btn s" onclick="noticeModal()">📣 ${t('addNotice')}</button> <button class="btn p s" onclick="pollForm()">🗳️ ${t('pollNew')}</button></h2>${D.reqs.length?`<h3>📨 ${t('reqs')} (${D.reqs.length})</h3>${D.reqs.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> <span class="badge">🎓 ${gname(r.grade||'')}</span></div><div><button class="btn p s" onclick="acceptReq('${esc(r.id)}')">${t('accept')}</button> <button class="btn s" onclick="rejectReq('${esc(r.id)}')">${t('reject')}</button></div></div>`).join('')}`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="sbar">🔍<input id="sq" value="${esc(S.sq)}" placeholder="${t('searchS')}" oninput="S.sq=this.value;drawStudents()"></div>${adm?`<select style="width:auto" onchange="S.ft=this.value;drawStudents()"><option value="">${t('allT')}</option>${D.teachers.map(x=>`<option value="${esc(x.id)}" ${S.ft===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select style="width:auto" onchange="S.fg=this.value;drawStudents()"><option value="">${t('genderFilter')}</option><option value="m" ${S.fg==='m'?'selected':''}>${t('genderM')}</option><option value="f" ${S.fg==='f'?'selected':''}>${t('genderF')}</option><option value="n" ${S.fg==='n'?'selected':''}>${t('genderNone')}</option></select></div><div id="st">${stList(S.sq)}</div>`}
+if(v==='visits'&&isAdmin())h+=visitsPage();
 if(v==='polls')h+=pollsPage();
 if(v==='reports')h+=reportsPage();
 if(v==='sched')h+=schedPage();
@@ -613,7 +617,7 @@ async function doSignup(){
 }
 async function resetOld(em){const e=$('#e');try{await auth.sendPasswordResetEmail(em);e.className='ok';e.textContent=S.lang==='ar'?'تم إرسال الرابط لإيميلك. غيّر كلمة السر ثم ارجع اضغط «إنشاء جديد» بنفس الإيميل وكلمة السر الجديدة.':'Link sent. Reset your password, then sign up again with the same email and the new password.'}catch(err){console.error(err);e.textContent=authMessage(err)}}
 function stop(){[...unsubs,...examUnsubs,...gUnsubs].forEach(f=>{try{f()}catch(e){}});unsubs=[];examUnsubs=[];gUnsubs=[];examKey='';gKey='';
-  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],viewsLoaded:false,viewsTried:false,stuN:null,stuNTried:false,adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls();schedKey='';D.sched=[]}
+  Object.assign(D,{lessons:[],exams:[],students:[],reqs:[],subs:[],teachers:[],myReqs:[],examsBy:{},counts:{},groups:[],lessonsA:[],lessonsG:{},all:[],allLoaded:false,msgs:[],views:[],viewsLoaded:false,viewsTried:false,stuN:null,stuNTried:false,visits:[],visitsDate:'',visitsDay:'',visitsLoaded:false,visitsBusy:false,visitsErr:'',adm:{loaded:false,lessons:[],exams:[],subs:[],views:[]}});stopPolls();schedKey='';D.sched=[]}
 async function afterLogin(user){
   stop();
   let isAdm=false;
@@ -642,6 +646,7 @@ function startTeacher(){const me=S.user.id,c=n=>fsdb.collection(n);
   watchPolls();watchVotes();
 }
 function startStudent(){const me=S.user.id,c=n=>fsdb.collection(n);
+  logVisit();
   on(c('users').doc(me),async s=>{const d=s.data()||{};if(d.ban&&d.ban>Date.now()){await logout();return}S.user={...S.user,...d,id:me,role:'s',teachers:d.teachers||[]};watchExams();watchPolls();watchVotes();rerender()});
   on(c('lessons').where('allowed','array-contains',me),s=>{D.lessonsA=s.docs.map(mk);mergeL()});
   on(c('groups').where('allowed','array-contains',me),s=>{D.groups=s.docs.map(mk);watchGroups()});
@@ -1163,6 +1168,46 @@ function schedCard(x,edit){const g=+x.group||0,s=+x.section||0;
   return `<div class="row"><div><b>📅 ${esc(x.title||'')}</b><div class="sm">${dayName(x.day)} · <span dir="ltr">${esc(x.time||'')}</span>${x.place?` · 📍 ${esc(x.place)}`:''}${x.note?` · ${esc(x.note)}`:''}</div><div class="sm"><span class="badge">${t('grpL')} ${g}</span> <span class="badge">${s?t('secL')+' '+s:t('schedAllSec')}</span>${tn?` · ${esc(tn)}`:''}</div></div>${edit?`<div style="display:flex;gap:6px"><button class="btn g s" onclick="schedForm('${esc(x.id)}')">✏️</button><button class="btn s" onclick="delSched('${esc(x.id)}')">🗑</button></div>`:''}</div>`}
 
 /* ---- الصفحة ---- */
+
+/* ---------- سجل الزيارات (المدرس الرئيسي بس) ---------- */
+const dayKey=d=>{const n=d||new Date(),p=x=>String(x).padStart(2,'0');return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())};
+const vTime=v=>{try{const t=v&&v.at&&v.at.toDate?v.at.toDate():null;if(!t)return '—';const p=x=>String(x).padStart(2,'0'),h=t.getHours(),h12=h%12||12;return h12+':'+p(t.getMinutes())+(S.lang==='en'?(h<12?' AM':' PM'):(h<12?' ص':' م'))}catch(e){return '—'}};
+const stuFull=u=>((u.fn||'')+' '+(u.sn||'')+' '+(u.fam||'')).replace(/\s+/g,' ').trim()||u.name||'';
+/* مرة واحدة لكل طالب في اليوم: مفتاح localStorage يمنع الكتابة المتكررة، ومعرّف المستند ثابت يمنع التكرار */
+async function logVisit(){
+  try{
+    if(!S.user||S.user.role!=='s'||!S.user.id)return;
+    const d=dayKey(),k='vday_'+S.user.id;
+    if(LS.g(k,'')===d)return;
+    await fsdb.collection('visits').doc(d+'_'+S.user.id).set({studentId:S.user.id,date:d,at:FV.serverTimestamp(),name:stuFull(S.user).slice(0,60),grp:String(S.user.grp||'').slice(0,4),sec:String(S.user.sec||'').slice(0,4)});
+    LS.s(k,d);
+  }catch(e){console.error('visit',e)}
+}
+async function loadVisits(force){
+  if(!isAdmin())return;
+  const d=D.visitsDate||dayKey();
+  if(!force&&D.visitsLoaded&&D.visitsDay===d)return;
+  if(D.visitsBusy)return;
+  D.visitsBusy=true;D.visitsDate=d;
+  try{
+    const s=await fsdb.collection('visits').where('date','==',d).get();
+    D.visits=s.docs.map(mk).sort((a,b)=>tsec(b.at)-tsec(a.at));
+    D.visitsDay=d;D.visitsLoaded=true;D.visitsErr='';
+  }catch(e){console.error('visits',e);D.visits=[];D.visitsLoaded=false;D.visitsErr=(e&&e.code)||'err'}
+  D.visitsBusy=false;
+  if(S.view==='visits'){try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}R()}
+}
+function visitsPage(){
+  const d=D.visitsDate||dayKey(),list=D.visits||[],n=list.length,tot=D.stuN,today=d===dayKey();
+  const pick=`<input type="date" style="width:auto;margin:0" value="${esc(d)}" onchange="D.visitsDate=this.value;D.visitsLoaded=false;loadVisits(true)">`;
+  return `<h2>🕒 ${t('visits')}</h2><p class="sm">${t('visitsSub')}</p>
+  <div class="row"><b>${t('visitsDay')}</b><div style="display:flex;gap:6px;align-items:center">${pick}<button class="btn g s" onclick="loadVisits(true)">⟳ ${t('visitsRef')}</button></div></div>
+  <div class="tile" style="margin:12px 0">🕒<h2>${n}</h2>${today?t('visitsToday'):d}${tot?`<div class="sm" style="white-space:nowrap">${t('visitsOf')} ${tot}</div>`:''}</div>
+  ${D.visitsErr?`<p class="err">${t('visitsErr')}</p>`:''}
+  ${list.length?`<div class="twrap"><table class="tbl"><thead><tr><th>${t('visitsColName')}</th><th>${t('visitsColGrp')}</th><th>${t('visitsColSec')}</th><th>${t('visitsColTime')}</th></tr></thead><tbody>${list.map(v=>`<tr><td>${esc(v.name||'—')}</td><td>${esc(v.grp||'—')}</td><td>${esc(v.sec||'—')}</td><td dir="ltr">${esc(vTime(v))}</td></tr>`).join('')}</tbody></table></div><p><button class="btn p s" onclick="exportVisits()">⬇ ${t('visitsCsv')}</button></p>`:`<p class="sm">${D.visitsBusy?t('loading'):t('visitsNone')}</p>`}
+  <p class="sm">${t('visitsHint')}</p>`}
+function exportVisits(){const d=D.visitsDate||dayKey();dlCsv('visits-'+d+'.csv',[[t('visitsColName'),t('visitsColGrp'),t('visitsColSec'),t('visitsColTime')],...(D.visits||[]).map(v=>[v.name||'',v.grp||'',v.sec||'',vTime(v)])])}
+
 function schedPage(){
   watchSched();
   if(!isT()){
